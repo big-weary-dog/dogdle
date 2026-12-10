@@ -1452,6 +1452,455 @@ const SCENES = [
       { shape: "ellipse", layer: "sky", x: 0.14, y: 0.14, w: 0.025, h: 0.025, color: "#b91c1c", alpha: 0.7 },
     ],
   },
+
+  // ---------------- new doggo places: everyday errands to mythic vistas ----------------
+  {
+    key: "costco", emoji: "🌭", name: "A Costco Sample Aisle", rarity: "common", value: 2,
+    sky: ["#e2e8f0", "#cbd5e1"], ground: "#94a3b8",
+    effect: { type: "fall", layer: "front", params: { color: "#fef3c7", shape: "dot", count: 16, speed: 0.15, sway: 1.5, size: 2.5 } },
+    props: [
+      // Warehouse ceiling beams and bright fluorescent strips
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.07, color: "#64748b" },
+      { shape: "rect", x: 0.22, y: 0.04, w: 0.24, h: 0.018, color: "#ffffff" },
+      { shape: "rect", x: 0.78, y: 0.04, w: 0.24, h: 0.018, color: "#ffffff" },
+      // Left industrial racking & bulk boxes
+      { shape: "rect", x: 0.09, y: 0.07, w: 0.18, h: 0.63, color: "#475569" },
+      { shape: "rect", x: 0.02, y: 0.07, w: 0.015, h: 0.63, color: "#dc2626" },
+      { shape: "rect", x: 0.17, y: 0.07, w: 0.015, h: 0.63, color: "#dc2626" },
+      { shape: "rect", x: 0.09, y: 0.14, w: 0.15, h: 0.13, color: "#d97706" },
+      { shape: "rect", x: 0.09, y: 0.31, w: 0.15, h: 0.14, color: "#2563eb" },
+      { shape: "rect", x: 0.09, y: 0.49, w: 0.15, h: 0.16, color: "#b45309" },
+      { shape: "rect", x: 0.09, y: 0.28, w: 0.18, h: 0.018, color: "#f97316" },
+      { shape: "rect", x: 0.09, y: 0.46, w: 0.18, h: 0.018, color: "#f97316" },
+      // Right industrial racking
+      { shape: "rect", x: 0.91, y: 0.07, w: 0.18, h: 0.63, color: "#475569" },
+      { shape: "rect", x: 0.83, y: 0.07, w: 0.015, h: 0.63, color: "#dc2626" },
+      { shape: "rect", x: 0.98, y: 0.07, w: 0.015, h: 0.63, color: "#dc2626" },
+      { shape: "rect", x: 0.91, y: 0.15, w: 0.15, h: 0.12, color: "#b45309" },
+      { shape: "rect", x: 0.91, y: 0.32, w: 0.15, h: 0.13, color: "#dc2626" },
+      { shape: "rect", x: 0.91, y: 0.5, w: 0.15, h: 0.15, color: "#d97706" },
+      { shape: "rect", x: 0.91, y: 0.28, w: 0.18, h: 0.018, color: "#f97316" },
+      { shape: "rect", x: 0.91, y: 0.46, w: 0.18, h: 0.018, color: "#f97316" },
+      // Sample cart on the bottom-left foreground
+      { shape: "rect", x: 0.12, y: 0.72, w: 0.18, h: 0.16, color: "#dc2626" },
+      { shape: "rect", x: 0.12, y: 0.71, w: 0.2, h: 0.025, color: "#f8fafc" },
+      { shape: "rect", x: 0.07, y: 0.69, w: 0.03, h: 0.02, color: "#fef08a", repeat: 3, gap: 0.045 },
+      // Concrete floor joint lines
+      { shape: "rect", x: 0.5, y: 0.84, w: 1.2, h: 0.008, color: "#64748b", alpha: 0.5 },
+    ],
+  },
+  {
+    key: "hardware", emoji: "🪵", name: "A Hardware Store Lumber Aisle", rarity: "common", value: 1,
+    sky: ["#fef3c7", "#d6d3d1"], ground: "#78716c",
+    effect: { type: "fall", layer: "front", params: { color: "#fde68a", shape: "dot", count: 28, speed: 0.3, sway: 1.8, size: 2.5 } },
+    props: [
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.08, color: "#44403c" },
+      { shape: "rect", x: 0.5, y: 0.05, w: 0.22, h: 0.05, color: "#f97316" },
+      // Left timber racking
+      { shape: "rect", x: 0.02, y: 0.08, w: 0.02, h: 0.64, color: "#ea580c" },
+      { shape: "rect", x: 0.18, y: 0.08, w: 0.02, h: 0.64, color: "#ea580c" },
+      { shape: "rect", x: 0.1, y: 0.16, w: 0.15, h: 0.11, color: "#d97706" },
+      { shape: "rect", x: 0.1, y: 0.34, w: 0.15, h: 0.13, color: "#b45309" },
+      { shape: "rect", x: 0.1, y: 0.52, w: 0.15, h: 0.16, color: "#92400e" },
+      { shape: "rect", x: 0.1, y: 0.29, w: 0.18, h: 0.02, color: "#ea580c" },
+      { shape: "rect", x: 0.1, y: 0.48, w: 0.18, h: 0.02, color: "#ea580c" },
+      // Right timber racking
+      { shape: "rect", x: 0.82, y: 0.08, w: 0.02, h: 0.64, color: "#ea580c" },
+      { shape: "rect", x: 0.98, y: 0.08, w: 0.02, h: 0.64, color: "#ea580c" },
+      { shape: "rect", x: 0.9, y: 0.16, w: 0.15, h: 0.11, color: "#b45309" },
+      { shape: "rect", x: 0.9, y: 0.34, w: 0.15, h: 0.13, color: "#d97706" },
+      { shape: "rect", x: 0.9, y: 0.52, w: 0.15, h: 0.16, color: "#78350f" },
+      { shape: "rect", x: 0.9, y: 0.29, w: 0.18, h: 0.02, color: "#ea580c" },
+      { shape: "rect", x: 0.9, y: 0.48, w: 0.18, h: 0.02, color: "#ea580c" },
+      // Yellow safety stripes on floor edges
+      { shape: "rect", x: 0.08, y: 0.78, w: 0.14, h: 0.02, color: "#facc15" },
+      { shape: "rect", x: 0.92, y: 0.78, w: 0.14, h: 0.02, color: "#facc15" },
+    ],
+  },
+  {
+    key: "busstop", emoji: "🌧️", name: "A Bus Stop in the Rain", rarity: "common", value: -2,
+    sky: ["#1e293b", "#475569"], ground: "#1f2937",
+    effect: { type: "fall", layer: "front", params: { color: "#93c5fd", shape: "line", count: 55, speed: 2.8, sway: 0, size: 12, angle: 0.22 } },
+    props: [
+      // Distant buildings
+      { shape: "rect", layer: "sky", x: 0.25, y: 0.34, w: 0.16, h: 0.36, color: "#0f172a" },
+      { shape: "rect", layer: "sky", x: 0.75, y: 0.28, w: 0.18, h: 0.42, color: "#0f172a" },
+      // Glass bus shelter on the left
+      { shape: "rect", x: 0.11, y: 0.14, w: 0.24, h: 0.035, color: "#334155" },
+      { shape: "rect", x: 0.02, y: 0.16, w: 0.02, h: 0.56, color: "#475569" },
+      { shape: "rect", x: 0.19, y: 0.16, w: 0.02, h: 0.56, color: "#475569" },
+      { shape: "rect", x: 0.105, y: 0.18, w: 0.15, h: 0.5, color: "#94a3b8", alpha: 0.22 },
+      { shape: "rect", x: 0.105, y: 0.56, w: 0.14, h: 0.03, color: "#64748b" },
+      // Streetlamp & bus sign pole on right
+      { shape: "rect", x: 0.91, y: 0.08, w: 0.02, h: 0.64, color: "#334155" },
+      { shape: "rect", x: 0.86, y: 0.08, w: 0.12, h: 0.018, color: "#334155" },
+      { shape: "ellipse", x: 0.82, y: 0.11, w: 0.16, h: 0.14, color: "#fef08a", alpha: 0.24 },
+      { shape: "ellipse", x: 0.82, y: 0.1, w: 0.05, h: 0.025, color: "#fef9c3" },
+      { shape: "rect", x: 0.91, y: 0.26, w: 0.08, h: 0.1, color: "#2563eb" },
+      { shape: "rect", x: 0.91, y: 0.29, w: 0.05, h: 0.03, color: "#f8fafc" },
+      // Wet puddle reflections on the street
+      { shape: "ellipse", x: 0.8, y: 0.86, w: 0.22, h: 0.05, color: "#fde047", alpha: 0.2 },
+      { shape: "ellipse", x: 0.18, y: 0.88, w: 0.24, h: 0.045, color: "#60a5fa", alpha: 0.18 },
+    ],
+  },
+  {
+    key: "culdesac", emoji: "🏡", name: "A Cul-de-Sac at Dusk", rarity: "common", value: 0,
+    sky: ["#312e81", "#fb923c"], ground: "#3f3f46",
+    effect: { type: "rise", layer: "front", params: { color: "#fde047", count: 16, speed: 0.22, sway: 2, size: 3, glow: true } },
+    props: [
+      // Left suburban house with warm glowing windows
+      { shape: "rect", x: 0.1, y: 0.36, w: 0.22, h: 0.32, color: "#1e293b" },
+      { shape: "tri", x: 0.1, y: 0.2, w: 0.26, h: 0.16, color: "#0f172a" },
+      { shape: "rect", x: 0.07, y: 0.44, w: 0.045, h: 0.07, color: "#fde68a" },
+      { shape: "rect", x: 0.14, y: 0.44, w: 0.045, h: 0.07, color: "#fcd34d" },
+      // Right suburban house
+      { shape: "rect", x: 0.9, y: 0.38, w: 0.22, h: 0.3, color: "#1e293b" },
+      { shape: "tri", x: 0.9, y: 0.22, w: 0.26, h: 0.16, color: "#0f172a" },
+      { shape: "rect", x: 0.86, y: 0.46, w: 0.045, h: 0.07, color: "#fde68a" },
+      { shape: "rect", x: 0.93, y: 0.46, w: 0.045, h: 0.07, color: "#fef3c7" },
+      // Lawn strips and curved curb
+      { shape: "rect", x: 0.5, y: 0.67, w: 1.2, h: 0.05, color: "#166534" },
+      { shape: "ellipse", x: 0.5, y: 0.96, w: 1.3, h: 0.34, color: "#52525b" },
+      { shape: "rect", x: 0.06, y: 0.58, w: 0.015, h: 0.12, color: "#475569" },
+      { shape: "rect", x: 0.06, y: 0.56, w: 0.04, h: 0.028, color: "#dc2626" },
+    ],
+  },
+  {
+    key: "coffeeshop", emoji: "☕", name: "A Coffee Shop Patio", rarity: "uncommon", value: 2,
+    sky: ["#93c5fd", "#fef3c7"], ground: "#a8a29e",
+    effect: { type: "rise", layer: "front", params: { color: "#fffbeb", count: 18, speed: 0.35, sway: 2, size: 4 } },
+    props: [
+      // Striped cafe awning across the top
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.11, color: "#166534" },
+      { shape: "rect", x: 0.06, y: 0, w: 0.06, h: 0.11, color: "#fef3c7", repeat: 8, gap: 0.12 },
+      // String lights draped under the awning
+      { shape: "ellipse", x: 0.08, y: 0.135, w: 0.022, h: 0.022, color: "#fde047", repeat: 9, gap: 0.105 },
+      // Left bistro table & coffee cup
+      { shape: "rect", x: 0.11, y: 0.54, w: 0.16, h: 0.022, color: "#44403c" },
+      { shape: "rect", x: 0.11, y: 0.56, w: 0.02, h: 0.22, color: "#292524" },
+      { shape: "rect", x: 0.1, y: 0.49, w: 0.04, h: 0.05, color: "#f8fafc" },
+      // Right potted olive tree & chalkboard menu
+      { shape: "rect", x: 0.89, y: 0.46, w: 0.13, h: 0.24, color: "#1c1917" },
+      { shape: "rect", x: 0.89, y: 0.48, w: 0.1, h: 0.19, color: "#292524" },
+      { shape: "rect", x: 0.89, y: 0.51, w: 0.075, h: 0.014, color: "#fde68a" },
+      { shape: "rect", x: 0.89, y: 0.555, w: 0.06, h: 0.01, color: "#f8fafc" },
+      { shape: "rect", x: 0.89, y: 0.59, w: 0.07, h: 0.01, color: "#f8fafc" },
+      { shape: "rect", x: 0.89, y: 0.625, w: 0.05, h: 0.01, color: "#fde68a" },
+      // Brick patio border
+      { shape: "rect", x: 0.04, y: 0.86, w: 0.08, h: 0.02, color: "#78350f", alpha: 0.4, repeat: 8, gap: 0.13 },
+    ],
+  },
+  {
+    key: "farmersmarket", emoji: "🌻", name: "A Farmers' Market", rarity: "uncommon", value: 3,
+    sky: ["#38bdf8", "#fef9c3"], ground: "#78716c",
+    effect: { type: "rays", layer: "back", params: { color: "#fef08a", beams: 8, opacity: 0.24, speed: 0.07 } },
+    props: [
+      // Hanging bunting pennants strung across the top
+      { shape: "rect", x: 0.5, y: 0.03, w: 1.1, h: 0.008, color: "#78350f" },
+      { shape: "poly", x: 0, points: [[0.04, 0.035], [0.13, 0.035], [0.085, 0.11]], color: "#ef4444" },
+      { shape: "poly", x: 0, points: [[0.15, 0.035], [0.24, 0.035], [0.195, 0.11]], color: "#facc15" },
+      { shape: "poly", x: 0, points: [[0.26, 0.035], [0.35, 0.035], [0.305, 0.11]], color: "#22c55e" },
+      { shape: "poly", x: 0, points: [[0.37, 0.035], [0.46, 0.035], [0.415, 0.11]], color: "#ef4444" },
+      { shape: "poly", x: 0, points: [[0.48, 0.035], [0.57, 0.035], [0.525, 0.11]], color: "#facc15" },
+      { shape: "poly", x: 0, points: [[0.59, 0.035], [0.68, 0.035], [0.635, 0.11]], color: "#22c55e" },
+      { shape: "poly", x: 0, points: [[0.7, 0.035], [0.79, 0.035], [0.745, 0.11]], color: "#ef4444" },
+      { shape: "poly", x: 0, points: [[0.81, 0.035], [0.9, 0.035], [0.855, 0.11]], color: "#facc15" },
+      { shape: "poly", x: 0, points: [[0.92, 0.035], [1.01, 0.035], [0.965, 0.11]], color: "#22c55e" },
+      // Left striped stall canopy & produce crates
+      { shape: "tri", x: 0.09, y: 0.12, w: 0.26, h: 0.14, color: "#dc2626" },
+      { shape: "rect", x: 0.02, y: 0.26, w: 0.015, h: 0.46, color: "#78350f" },
+      { shape: "rect", x: 0.18, y: 0.26, w: 0.015, h: 0.46, color: "#78350f" },
+      { shape: "rect", x: 0.1, y: 0.52, w: 0.18, h: 0.2, color: "#b45309" },
+      { shape: "ellipse", x: 0.06, y: 0.5, w: 0.045, h: 0.045, color: "#dc2626", repeat: 3, gap: 0.04 },
+      // Right green stall canopy & sunflowers
+      { shape: "tri", x: 0.91, y: 0.12, w: 0.26, h: 0.14, color: "#15803d" },
+      { shape: "rect", x: 0.82, y: 0.26, w: 0.015, h: 0.46, color: "#78350f" },
+      { shape: "rect", x: 0.98, y: 0.26, w: 0.015, h: 0.46, color: "#78350f" },
+      { shape: "rect", x: 0.9, y: 0.52, w: 0.18, h: 0.2, color: "#92400e" },
+      { shape: "ellipse", x: 0.86, y: 0.47, w: 0.05, h: 0.05, color: "#facc15", repeat: 3, gap: 0.045 },
+      { shape: "ellipse", x: 0.86, y: 0.47, w: 0.022, h: 0.022, color: "#78350f", repeat: 3, gap: 0.045 },
+    ],
+  },
+  {
+    key: "subway", emoji: "🚇", name: "The Subway, Between Stops", rarity: "uncommon", value: -2,
+    sky: ["#94a3b8", "#cbd5e1"], ground: "#475569",
+    effect: { type: "glitch", layer: "front", params: { color: "#e2e8f0", intensity: 0.22, scanlines: true } },
+    props: [
+      // Subway car ceiling & harsh light panels
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.11, color: "#64748b" },
+      { shape: "rect", x: 0.22, y: 0.03, w: 0.26, h: 0.035, color: "#f8fafc" },
+      { shape: "rect", x: 0.78, y: 0.03, w: 0.26, h: 0.035, color: "#f8fafc" },
+      // Dark tunnel windows on both sides
+      { shape: "rect", x: 0.09, y: 0.16, w: 0.16, h: 0.34, color: "#0f172a" },
+      { shape: "rect", x: 0.91, y: 0.16, w: 0.16, h: 0.34, color: "#0f172a" },
+      // Orange plastic benches underneath windows
+      { shape: "rect", x: 0.09, y: 0.54, w: 0.18, h: 0.16, color: "#ea580c" },
+      { shape: "rect", x: 0.91, y: 0.54, w: 0.18, h: 0.16, color: "#ea580c" },
+      // Vertical chrome grab poles
+      { shape: "rect", x: 0.19, y: 0.08, w: 0.016, h: 0.78, color: "#e2e8f0" },
+      { shape: "rect", x: 0.81, y: 0.08, w: 0.016, h: 0.78, color: "#e2e8f0" },
+      // Yellow floor safety edge
+      { shape: "rect", x: 0.5, y: 0.92, w: 1.2, h: 0.03, color: "#facc15" },
+    ],
+  },
+  {
+    key: "elevator", emoji: "🔔", name: "A Stuck Elevator", rarity: "uncommon", value: -3,
+    sky: ["#71717a", "#a1a1aa"], ground: "#3f3f46",
+    effect: { type: "vignette", layer: "front", params: { color: "#18181b", opacity: 0.55 } },
+    props: [
+      // Ceiling fluorescent grid
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.09, color: "#52525b" },
+      { shape: "rect", x: 0.5, y: 0.02, w: 0.5, h: 0.04, color: "#fef9c3" },
+      // Left brushed-steel wall panel & handrail
+      { shape: "rect", x: 0.08, y: 0.09, w: 0.16, h: 0.63, color: "#52525b" },
+      { shape: "rect", x: 0.08, y: 0.44, w: 0.16, h: 0.025, color: "#d4d4d8" },
+      { shape: "rect", x: 0.08, y: 0.24, w: 0.08, h: 0.12, color: "#27272a" },
+      { shape: "rect", x: 0.08, y: 0.27, w: 0.04, h: 0.05, color: "#dc2626" },
+      // Right button panel & red floor readout
+      { shape: "rect", x: 0.92, y: 0.09, w: 0.16, h: 0.63, color: "#52525b" },
+      { shape: "rect", x: 0.91, y: 0.14, w: 0.1, h: 0.07, color: "#09090b" },
+      { shape: "rect", x: 0.91, y: 0.16, w: 0.05, h: 0.03, color: "#ef4444" },
+      { shape: "rect", x: 0.91, y: 0.26, w: 0.09, h: 0.34, color: "#d4d4d8" },
+      { shape: "ellipse", x: 0.89, y: 0.32, w: 0.022, h: 0.022, color: "#fde047", repeat: 2, gap: 0.04 },
+      { shape: "ellipse", x: 0.89, y: 0.38, w: 0.022, h: 0.022, color: "#f8fafc", repeat: 2, gap: 0.04 },
+      { shape: "ellipse", x: 0.89, y: 0.44, w: 0.022, h: 0.022, color: "#f8fafc", repeat: 2, gap: 0.04 },
+      { shape: "ellipse", x: 0.91, y: 0.53, w: 0.028, h: 0.028, color: "#dc2626" },
+    ],
+  },
+  {
+    key: "library", emoji: "📚", name: "An Old University Library", rarity: "rare", value: 4,
+    sky: ["#451a03", "#78350f"], ground: "#29150b",
+    effect: { type: "rays", layer: "back", params: { color: "#fde68a", beams: 7, opacity: 0.26, speed: 0.05 } },
+    props: [
+      // Arched high window glow at top center
+      { shape: "ellipse", layer: "sky", x: 0.5, y: 0.08, w: 0.34, h: 0.18, color: "#fef3c7", alpha: 0.35 },
+      // Towering mahogany bookcases on left and right
+      { shape: "rect", x: 0.1, y: 0, w: 0.2, h: 0.72, color: "#3b1506" },
+      { shape: "rect", x: 0.9, y: 0, w: 0.2, h: 0.72, color: "#3b1506" },
+      // Colorful book rows on left shelves
+      { shape: "rect", x: 0.03, y: 0.1, w: 0.022, h: 0.1, color: "#991b1b", repeat: 5, gap: 0.03 },
+      { shape: "rect", x: 0.03, y: 0.26, w: 0.022, h: 0.1, color: "#1e3a8a", repeat: 5, gap: 0.03 },
+      { shape: "rect", x: 0.03, y: 0.42, w: 0.022, h: 0.1, color: "#166534", repeat: 5, gap: 0.03 },
+      { shape: "rect", x: 0.03, y: 0.58, w: 0.022, h: 0.1, color: "#b45309", repeat: 5, gap: 0.03 },
+      // Colorful book rows on right shelves
+      { shape: "rect", x: 0.83, y: 0.1, w: 0.022, h: 0.1, color: "#166534", repeat: 5, gap: 0.03 },
+      { shape: "rect", x: 0.83, y: 0.26, w: 0.022, h: 0.1, color: "#991b1b", repeat: 5, gap: 0.03 },
+      { shape: "rect", x: 0.83, y: 0.42, w: 0.022, h: 0.1, color: "#b45309", repeat: 5, gap: 0.03 },
+      { shape: "rect", x: 0.83, y: 0.58, w: 0.022, h: 0.1, color: "#1e3a8a", repeat: 5, gap: 0.03 },
+      // Green banker's lamp on bottom-left reading desk
+      { shape: "rect", x: 0.12, y: 0.76, w: 0.18, h: 0.14, color: "#451a03" },
+      { shape: "rect", x: 0.12, y: 0.7, w: 0.016, h: 0.06, color: "#ca8a04" },
+      { shape: "ellipse", x: 0.12, y: 0.69, w: 0.1, h: 0.045, color: "#15803d" },
+      { shape: "ellipse", x: 0.12, y: 0.73, w: 0.12, h: 0.05, color: "#fef08a", alpha: 0.3 },
+    ],
+  },
+  {
+    key: "lighthouse", emoji: "🌊", name: "A Lighthouse in a Gale", rarity: "rare", value: 2,
+    sky: ["#0f172a", "#334155"], ground: "#1e293b",
+    effect: { type: "fall", layer: "front", params: { color: "#bae6fd", shape: "line", count: 55, speed: 3, sway: 0, size: 12, angle: 0.35 } },
+    props: [
+      // Sweeping lighthouse beam across the top sky
+      { shape: "poly", layer: "sky", x: 0, points: [[0.14, 0.16], [1.15, 0.02], [1.15, 0.24]], color: "#fef9c3", alpha: 0.22 },
+      // Red-and-white striped lighthouse tower on the left
+      { shape: "poly", x: 0, points: [[0.03, 0.72], [0.07, 0.22], [0.18, 0.22], [0.22, 0.72]], color: "#f8fafc" },
+      { shape: "rect", x: 0.125, y: 0.32, w: 0.13, h: 0.09, color: "#dc2626" },
+      { shape: "rect", x: 0.125, y: 0.52, w: 0.16, h: 0.09, color: "#dc2626" },
+      { shape: "rect", x: 0.125, y: 0.14, w: 0.09, h: 0.08, color: "#fef08a" },
+      { shape: "tri", x: 0.125, y: 0.07, w: 0.12, h: 0.07, color: "#dc2626" },
+      // Stormy ocean waves & rocky headland on right
+      { shape: "hills", y: 0.68, h: 0.05, waves: 5, color: "#0c4a6e" },
+      { shape: "poly", x: 0, points: [[0.78, 0.72], [0.86, 0.48], [1.02, 0.42], [1.02, 0.76]], color: "#0f172a" },
+      { shape: "ellipse", x: 0.84, y: 0.69, w: 0.2, h: 0.06, color: "#e0f2fe", alpha: 0.45 },
+    ],
+  },
+  {
+    key: "arcade", emoji: "🎮", name: "A 1980s Arcade", rarity: "rare", value: 4,
+    sky: ["#09051a", "#311052"], ground: "#1e1b4b",
+    effect: { type: "glitch", layer: "front", params: { color: "#f472b6", intensity: 0.25, scanlines: true } },
+    props: [
+      // Neon ceiling light strips
+      { shape: "rect", x: 0.5, y: 0.04, w: 1.1, h: 0.015, color: "#22d3ee" },
+      { shape: "rect", x: 0.5, y: 0.07, w: 1.1, h: 0.01, color: "#f472b6" },
+      // Left arcade cabinet
+      { shape: "rect", x: 0.09, y: 0.14, w: 0.18, h: 0.58, color: "#18181b" },
+      { shape: "rect", x: 0.09, y: 0.16, w: 0.15, h: 0.06, color: "#facc15" },
+      { shape: "rect", x: 0.09, y: 0.26, w: 0.14, h: 0.16, color: "#22d3ee" },
+      { shape: "rect", x: 0.09, y: 0.46, w: 0.15, h: 0.04, color: "#ec4899" },
+      // Right arcade cabinet
+      { shape: "rect", x: 0.91, y: 0.14, w: 0.18, h: 0.58, color: "#18181b" },
+      { shape: "rect", x: 0.91, y: 0.16, w: 0.15, h: 0.06, color: "#ec4899" },
+      { shape: "rect", x: 0.91, y: 0.26, w: 0.14, h: 0.16, color: "#a3e635" },
+      { shape: "rect", x: 0.91, y: 0.46, w: 0.15, h: 0.04, color: "#38bdf8" },
+      // Geometric neon arcade carpet speckles
+      { shape: "ellipse", x: 0.08, y: 0.8, w: 0.03, h: 0.02, color: "#f472b6", repeat: 6, gap: 0.17 },
+      { shape: "rect", x: 0.14, y: 0.88, w: 0.03, h: 0.02, color: "#22d3ee", repeat: 5, gap: 0.18 },
+      { shape: "tri", x: 0.2, y: 0.82, w: 0.03, h: 0.03, color: "#facc15", repeat: 4, gap: 0.2 },
+    ],
+  },
+  {
+    key: "trafficcourt", emoji: "⚖️", name: "Traffic Court", rarity: "rare", value: -4,
+    sky: ["#92400e", "#b45309"], ground: "#78350f",
+    effect: { type: "vignette", layer: "front", params: { color: "#1c1917", opacity: 0.5 } },
+    props: [
+      // Fluorescent courtroom ceiling
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.1, color: "#e7e5e4" },
+      { shape: "rect", x: 0.25, y: 0.03, w: 0.26, h: 0.03, color: "#ffffff" },
+      { shape: "rect", x: 0.75, y: 0.03, w: 0.26, h: 0.03, color: "#ffffff" },
+      // Wood paneling vertical slats
+      { shape: "rect", x: 0.04, y: 0.1, w: 0.012, h: 0.6, color: "#78350f", repeat: 12, gap: 0.085 },
+      // Judge's bench on left & state seal crest
+      { shape: "rect", x: 0.1, y: 0.42, w: 0.22, h: 0.28, color: "#451a03" },
+      { shape: "rect", x: 0.1, y: 0.4, w: 0.24, h: 0.03, color: "#78350f" },
+      { shape: "ellipse", x: 0.1, y: 0.24, w: 0.11, h: 0.12, color: "#ca8a04" },
+      // Flagpole and draped flag on right
+      { shape: "rect", x: 0.9, y: 0.12, w: 0.015, h: 0.58, color: "#ca8a04" },
+      { shape: "poly", x: 0, points: [[0.9, 0.18], [0.98, 0.24], [0.96, 0.54], [0.86, 0.52]], color: "#1e3a8a" },
+      { shape: "poly", x: 0, points: [[0.9, 0.3], [0.97, 0.34], [0.96, 0.54], [0.87, 0.52]], color: "#dc2626" },
+      // Witness railing in foreground
+      { shape: "rect", x: 0.5, y: 0.82, w: 1.2, h: 0.03, color: "#451a03" },
+    ],
+  },
+  {
+    key: "conservatory", emoji: "🌿", name: "A Victorian Conservatory", rarity: "epic", value: 6,
+    sky: ["#bae6fd", "#dcfce7"], ground: "#57534e",
+    effect: { type: "rays", layer: "back", params: { color: "#fef9c3", beams: 10, opacity: 0.28, speed: 0.06 } },
+    props: [
+      // Wrought-iron glasshouse ribs framing top and sides
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.035, color: "#f8fafc" },
+      { shape: "rect", x: 0.03, y: 0, w: 0.025, h: 0.72, color: "#f8fafc" },
+      { shape: "rect", x: 0.97, y: 0, w: 0.025, h: 0.72, color: "#f8fafc" },
+      { shape: "poly", x: 0, points: [[0, 0.18], [0.22, 0], [0.25, 0], [0, 0.21]], color: "#f8fafc" },
+      { shape: "poly", x: 0, points: [[1, 0.18], [0.78, 0], [0.75, 0], [1, 0.21]], color: "#f8fafc" },
+      // Lush palms & ferns at left and right corners
+      { shape: "ellipse", x: 0.08, y: 0.36, w: 0.24, h: 0.28, color: "#15803d" },
+      { shape: "ellipse", x: 0.14, y: 0.5, w: 0.2, h: 0.24, color: "#166534" },
+      { shape: "ellipse", x: 0.92, y: 0.34, w: 0.24, h: 0.28, color: "#15803d" },
+      { shape: "ellipse", x: 0.86, y: 0.48, w: 0.2, h: 0.24, color: "#166534" },
+      // Terracotta planters on stone floor
+      { shape: "poly", x: 0, points: [[0.03, 0.64], [0.19, 0.64], [0.16, 0.8], [0.06, 0.8]], color: "#c2410c" },
+      { shape: "poly", x: 0, points: [[0.81, 0.64], [0.97, 0.64], [0.94, 0.8], [0.84, 0.8]], color: "#c2410c" },
+      { shape: "ellipse", x: 0.11, y: 0.3, w: 0.05, h: 0.05, color: "#f472b6" },
+      { shape: "ellipse", x: 0.89, y: 0.28, w: 0.05, h: 0.05, color: "#fbbf24" },
+    ],
+  },
+  {
+    key: "orientexpress", emoji: "🚉", name: "The Orient Express", rarity: "epic", value: 6,
+    sky: ["#0f172a", "#1e3a8a"], ground: "#450a0a",
+    effect: { type: "fall", layer: "front", params: { color: "#fef3c7", shape: "dot", count: 20, speed: 0.15, sway: 1.6, size: 2.5 } },
+    props: [
+      // Snowy Alpine peaks visible outside the carriage window
+      { shape: "tri", layer: "sky", x: 0.28, y: 0.2, w: 0.45, h: 0.48, color: "#334155" },
+      { shape: "tri", layer: "sky", x: 0.28, y: 0.2, w: 0.18, h: 0.15, color: "#e2e8f0" },
+      { shape: "tri", layer: "sky", x: 0.72, y: 0.18, w: 0.5, h: 0.5, color: "#1e293b" },
+      { shape: "tri", layer: "sky", x: 0.72, y: 0.18, w: 0.2, h: 0.16, color: "#e2e8f0" },
+      // Art-deco walnut paneling & burgundy curtains framing left and right
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.11, color: "#3b1506" },
+      { shape: "rect", x: 0.5, y: 0.1, w: 1.2, h: 0.015, color: "#ca8a04" },
+      { shape: "rect", x: 0.08, y: 0.1, w: 0.18, h: 0.62, color: "#451a03" },
+      { shape: "rect", x: 0.92, y: 0.1, w: 0.18, h: 0.62, color: "#451a03" },
+      { shape: "poly", x: 0, points: [[0.14, 0.11], [0.22, 0.11], [0.19, 0.68], [0.14, 0.68]], color: "#7f1d1d" },
+      { shape: "poly", x: 0, points: [[0.78, 0.11], [0.86, 0.11], [0.86, 0.68], [0.81, 0.68]], color: "#7f1d1d" },
+      // Glowing brass sconces on left & right pillars
+      { shape: "ellipse", x: 0.08, y: 0.32, w: 0.12, h: 0.12, color: "#fde68a", alpha: 0.3 },
+      { shape: "ellipse", x: 0.08, y: 0.32, w: 0.045, h: 0.06, color: "#fef3c7" },
+      { shape: "ellipse", x: 0.92, y: 0.32, w: 0.12, h: 0.12, color: "#fde68a", alpha: 0.3 },
+      { shape: "ellipse", x: 0.92, y: 0.32, w: 0.045, h: 0.06, color: "#fef3c7" },
+      // Gold carpet trim
+      { shape: "rect", x: 0.5, y: 0.86, w: 1.2, h: 0.02, color: "#ca8a04", alpha: 0.7 },
+    ],
+  },
+  {
+    key: "museumheist", emoji: "💎", name: "A Museum After Hours", rarity: "epic", value: -3,
+    sky: ["#09090b", "#18181b"], ground: "#27272a",
+    effect: { type: "spotlight", layer: "front", params: { color: "#fca5a5", radius: 120, speed: 0.9 } },
+    props: [
+      // Gilded frames on left and right walls
+      { shape: "rect", x: 0.09, y: 0.18, w: 0.15, h: 0.24, color: "#ca8a04" },
+      { shape: "rect", x: 0.09, y: 0.2, w: 0.11, h: 0.2, color: "#1e293b" },
+      { shape: "rect", x: 0.91, y: 0.18, w: 0.15, h: 0.24, color: "#ca8a04" },
+      { shape: "rect", x: 0.91, y: 0.2, w: 0.11, h: 0.2, color: "#312e81" },
+      // Velvet stanchion posts & marble pedestals
+      { shape: "rect", x: 0.1, y: 0.54, w: 0.12, h: 0.24, color: "#52525b" },
+      { shape: "rect", x: 0.9, y: 0.54, w: 0.12, h: 0.24, color: "#52525b" },
+      { shape: "poly", x: 0, points: [[0.86, 0.52], [0.9, 0.45], [0.94, 0.52], [0.9, 0.54]], color: "#38bdf8" },
+      // Red security laser beams crossing the gallery
+      { shape: "poly", x: 0, points: [[0, 0.12], [1, 0.44], [1, 0.452], [0, 0.132]], color: "#ef4444", alpha: 0.8 },
+      { shape: "poly", x: 0, points: [[0, 0.58], [1, 0.14], [1, 0.152], [0, 0.592]], color: "#ef4444", alpha: 0.8 },
+      { shape: "poly", x: 0, points: [[0, 0.84], [1, 0.72], [1, 0.732], [0, 0.852]], color: "#ef4444", alpha: 0.75 },
+    ],
+  },
+  {
+    key: "bermuda", emoji: "🧭", name: "The Bermuda Triangle", rarity: "epic", value: -3,
+    sky: ["#022c22", "#115e59"], ground: "#042f2e",
+    effect: { type: "aurora", layer: "back", params: { colors: ["#2dd4bf", "#34d399", "#38bdf8"], bands: 4, speed: 0.25 } },
+    props: [
+      // Eerie glowing triangle silhouette high in the mist
+      { shape: "tri", layer: "sky", x: 0.5, y: 0.04, w: 0.3, h: 0.2, color: "#5eead4", alpha: 0.18 },
+      // Tilted ghostly ship mast on the left
+      { shape: "poly", x: 0, points: [[0.08, 0.7], [0.14, 0.16], [0.16, 0.16], [0.11, 0.7]], color: "#0f172a" },
+      { shape: "poly", x: 0, points: [[0.02, 0.3], [0.22, 0.34], [0.22, 0.36], [0.02, 0.32]], color: "#0f172a" },
+      { shape: "poly", x: 0, points: [[0.03, 0.32], [0.2, 0.36], [0.16, 0.56], [0.06, 0.5]], color: "#134e4a", alpha: 0.7 },
+      // Half-submerged vintage biplane tail on the right
+      { shape: "poly", x: 0, points: [[0.82, 0.68], [0.92, 0.38], [0.98, 0.42], [0.94, 0.68]], color: "#1e293b" },
+      { shape: "poly", x: 0, points: [[0.8, 0.5], [1.02, 0.46], [1.02, 0.5], [0.8, 0.54]], color: "#334155" },
+      // Dark ocean swells
+      { shape: "hills", y: 0.7, h: 0.04, waves: 4, color: "#0f766e", alpha: 0.7 },
+    ],
+  },
+  {
+    key: "olympus", emoji: "⚡", name: "Mount Olympus", rarity: "legendary", value: 9,
+    sky: ["#1e3a8a", "#fde68a"], ground: "#f8fafc",
+    effect: { type: "rays", layer: "back", params: { color: "#fef08a", beams: 14, opacity: 0.38, speed: 0.06, holy: true } },
+    props: [
+      // Left marble Doric column with gilded capital
+      { shape: "rect", x: 0.09, y: 0.14, w: 0.11, h: 0.58, color: "#f1f5f9" },
+      { shape: "rect", x: 0.06, y: 0.14, w: 0.015, h: 0.58, color: "#cbd5e1", repeat: 3, gap: 0.03 },
+      { shape: "rect", x: 0.09, y: 0.1, w: 0.16, h: 0.045, color: "#facc15" },
+      { shape: "rect", x: 0.09, y: 0.7, w: 0.16, h: 0.04, color: "#e2e8f0" },
+      // Right marble Doric column with gilded capital
+      { shape: "rect", x: 0.91, y: 0.14, w: 0.11, h: 0.58, color: "#f1f5f9" },
+      { shape: "rect", x: 0.88, y: 0.14, w: 0.015, h: 0.58, color: "#cbd5e1", repeat: 3, gap: 0.03 },
+      { shape: "rect", x: 0.91, y: 0.1, w: 0.16, h: 0.045, color: "#facc15" },
+      { shape: "rect", x: 0.91, y: 0.7, w: 0.16, h: 0.04, color: "#e2e8f0" },
+      // Temple pediment cornice across the top
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.06, color: "#e2e8f0" },
+      { shape: "rect", x: 0.5, y: 0.06, w: 1.2, h: 0.018, color: "#eab308" },
+      // Billowing cloud floor
+      { shape: "ellipse", x: 0.06, y: 0.76, w: 0.34, h: 0.18, color: "#ffffff" },
+      { shape: "ellipse", x: 0.34, y: 0.82, w: 0.4, h: 0.16, color: "#fefce8" },
+      { shape: "ellipse", x: 0.68, y: 0.82, w: 0.4, h: 0.16, color: "#ffffff" },
+      { shape: "ellipse", x: 0.95, y: 0.76, w: 0.34, h: 0.18, color: "#fefce8" },
+    ],
+  },
+  {
+    key: "purgatory", emoji: "⏳", name: "Purgatory's Waiting Room", rarity: "legendary", value: -5,
+    sky: ["#d6d3d1", "#e7e5e4"], ground: "#a8a29e",
+    effect: { type: "fog", layer: "front", params: { color: "#f5f5f4", bands: 4, opacity: 0.32, speed: 0.15 } },
+    props: [
+      // Sterile ceiling tiles & pale light
+      { shape: "rect", x: 0.5, y: 0, w: 1.2, h: 0.09, color: "#a8a29e" },
+      { shape: "rect", x: 0.5, y: 0.025, w: 0.4, h: 0.035, color: "#fafaf9" },
+      // Blank handless clock on left wall
+      { shape: "ellipse", x: 0.12, y: 0.22, w: 0.13, h: 0.14, color: "#78716c" },
+      { shape: "ellipse", x: 0.12, y: 0.22, w: 0.1, h: 0.11, color: "#fafaf9" },
+      // Endless red "NOW SERVING" counter on right wall
+      { shape: "rect", x: 0.88, y: 0.16, w: 0.18, h: 0.11, color: "#1c1917" },
+      { shape: "rect", x: 0.88, y: 0.195, w: 0.12, h: 0.04, color: "#ef4444" },
+      // Rows of beige plastic waiting-room chairs on both sides
+      { shape: "rect", x: 0.09, y: 0.48, w: 0.15, h: 0.11, color: "#78716c" },
+      { shape: "rect", x: 0.09, y: 0.59, w: 0.16, h: 0.035, color: "#57534e" },
+      { shape: "rect", x: 0.04, y: 0.625, w: 0.015, h: 0.09, color: "#44403c", repeat: 2, gap: 0.1 },
+      { shape: "rect", x: 0.91, y: 0.48, w: 0.15, h: 0.11, color: "#78716c" },
+      { shape: "rect", x: 0.91, y: 0.59, w: 0.16, h: 0.035, color: "#57534e" },
+      { shape: "rect", x: 0.86, y: 0.625, w: 0.015, h: 0.09, color: "#44403c", repeat: 2, gap: 0.1 },
+      // Foreground chairs & red ticket dispenser
+      { shape: "rect", x: 0.09, y: 0.77, w: 0.14, h: 0.08, color: "#57534e" },
+      { shape: "rect", x: 0.04, y: 0.85, w: 0.015, h: 0.08, color: "#292524", repeat: 2, gap: 0.1 },
+      { shape: "rect", x: 0.9, y: 0.76, w: 0.018, h: 0.18, color: "#44403c" },
+      { shape: "ellipse", x: 0.9, y: 0.74, w: 0.08, h: 0.08, color: "#dc2626" },
+      { shape: "rect", x: 0.9, y: 0.76, w: 0.025, h: 0.04, color: "#fafaf9" },
+    ],
+  },
 ];
 
 export const BACKGROUNDS = [...SCENES].sort((a, b) => a.key.localeCompare(b.key));
