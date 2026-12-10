@@ -32,15 +32,27 @@ const POOL = [
   "Copper", "Juno", "Remy", "Nala", "Koda", "Ranger", "Sable", "Wren",
   "Rowan", "Bramble", "Thistle", "Sorrel", "Ash", "Pip", "Nell", "Bodie",
   "Tilly", "Rueben", "Sully", "Maisie", "Baxter", "Nixie", "Odin", "Fern",
+  "Quibble", "Puddle", "Fennel", "Wombat", "Radish", "Parsnip", "Nettle", "Acorn",
+  "Walrus", "Barnacle", "Gopher", "Stoat", "Marmot", "Caper", "Brambleberry", "Thimble",
+  "Pipsqueak", "Ragamuffin", "Bamboozle", "Doodlebug",
 
   // food
   "Brisket", "Custard", "Gumbo", "Pierogi", "Churro", "Miso", "Nacho", "Pesto",
   "Crouton", "Muffin", "Grits", "Cornbread", "Marmalade", "Truffle", "Wasabi", "Ziti",
   "Rhubarb", "Sorbet", "Tahini", "Crumpet", "Dill", "Scallion",
+  "Brioche", "Focaccia", "Cannoli", "Tiramisu", "Baklava", "Falafel", "Samosa", "Empanada",
+  "Tamale", "Strudel", "Bratwurst", "Meatloaf", "Casserole", "Risotto", "Polenta", "Pastrami",
+  "Salami", "Mortadella", "Provolone", "Gorgonzola", "Ricotta", "Tortellini",
+  "Rigatoni", "Couscous", "Edamame", "Tempura", "Onigiri", "Takoyaki", "Sourdough",
+  "Pumpernickel", "Cornichon", "Relish", "Horseradish", "Mustard", "Kolache",
 
   // a man who does your taxes
   "Janet", "Barry", "Cheryl", "Dennis", "Sandra", "Gerald", "Pauline", "Trevor",
   "Denise", "Roger", "Sheila", "Norman", "Lorraine", "Keith", "Yvonne", "Craig",
+  "Kenneth", "Duane", "Myron", "Lester", "Virgil", "Lyle", "Dwight", "Irving",
+  "Phyllis", "Mildred", "Edna", "Muriel", "Bertha", "Bernice", "Maureen", "Patricia",
+  "Barbara", "Susan", "Diane", "Marsha", "Pamela", "Rhonda", "Dolores", "Geraldine",
+  "Lois", "Eunice", "Beryl",
 ];
 
 export const NAMES = [...POOL, ...DOG_NAMES].sort((a, b) => a.localeCompare(b));
