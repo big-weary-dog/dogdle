@@ -138,12 +138,12 @@ export const CONDITION = [
   { text: "Tail longer than the rest of him", emoji: "📏", value: -1, category: "condition", group: "tail", effect: null },
   { text: "Slightly transparent in the mornings", emoji: "🌁", value: 1, category: "condition",
     effect: { type: "ghost", layer: "subject", params: { opacity: 0.8 } } },
-  { text: "Wind chimes go quiet when he enters", emoji: "🎐", value: -3, category: "condition", effect: null },
+  { text: "Wind chimes go quiet when he enters", emoji: "🎐", value: -2, category: "condition", effect: null },
   { text: "His reflection is a different breed", emoji: "🪩", value: 0, category: "condition", effect: null },
   { text: "Smells like a sea he's never seen", emoji: "🧂", value: 2, category: "condition", group: "smell", effect: null },
   { text: "Two minutes behind everyone else", emoji: "⏱️", value: -1, category: "condition", effect: null },
   { text: "Always facing north", emoji: "🧭", value: 1, category: "condition", effect: null },
-  { text: "Orbited by a small, polite moon", emoji: "🌖", value: 4, category: "condition",
+  { text: "Orbited by a small, polite moon", emoji: "🌖", value: 5, category: "condition",
     effect: { type: "pulse", layer: "back", params: { color: "#e0e7ff", period: 3000, radius: 150 } } },
   { text: "Leaves petals where he sleeps", emoji: "🌷", value: 2, category: "condition",
     effect: { type: "fall", layer: "front", params: { color: "#f9a8d4", shape: "petal", count: 18, speed: 0.6, sway: 2, size: 5 } } },
@@ -190,7 +190,7 @@ export const CONDITION = [
   // The writers' room, round one: five angles, three reviewers, fifty keepers.
   { text: "Gold tooth. Not his.", emoji: "🦷", value: 1, category: "condition", effect: null },
   { text: "A spider wrote SOME DOG over him", emoji: "🕸️", value: 2, category: "condition", effect: null },
-  { text: "Hollow. Full of Greeks.", emoji: "🐴", value: -3, category: "condition", effect: null },
+  { text: "Hollow. Full of Greeks.", emoji: "🐴", value: -2, category: "condition", effect: null },
   { text: "Left the woods in a nicer collar", emoji: "🌲", value: 2, category: "condition", effect: null },
   { text: "Smiles. People call animal control.", emoji: "😬", value: -1, category: "condition", effect: null },
   // The boring writers' room: extremely mundane, some suspiciously so.
