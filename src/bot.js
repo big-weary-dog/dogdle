@@ -24,6 +24,7 @@ import { recordRoll } from "./progress.js";
 import { dealDog, recordLitter, puppiesOf } from "./litter.js";
 import { putCard, cardMeta, putAlbum } from "./images.js";
 import { log } from "./log.js";
+import { recordEx, leftBy } from "./exes.js";
 import { friendLabel, friendTotal } from "../public/friend.js";
 
 const SNOWFLAKE_RE = /^\d{5,24}$/;
@@ -86,6 +87,8 @@ function present(dog, imageUrl, origin, player) {
       name: dog.friend.name, species: dog.friend.species, shiny: Boolean(dog.friend.shiny),
       label: friendLabel(dog.friend), value: dog.friend.value, total: friendTotal(dog.friend),
       traits: dog.friend.traits.map((t) => ({ text: t.text, emoji: t.emoji, value: t.value })),
+      // The day before, it was someone else's (src/exes.js).
+      ...(dog.friend.ex ? { ex: dog.friend.ex } : {}),
     } } : {}),
     rarity: dog.rarityLabel,
     rarityColor: dog.rarityColor,
@@ -304,7 +307,7 @@ export async function handleBot(request, url, env) {
     // content tables never re-deals a dog somebody has already been shown.
     const saved = await env.STORE.get(rollKey(player, date), "json");
     // Now and then a puppy (src/litter.js).
-    const { dog, parents } = saved ? { dog: saved } : await dealDog(env, player, date);
+    const { dog, parents, exFrom } = saved ? { dog: saved } : await dealDog(env, player, date);
     // Same repair as the web route: a photo that never resolved is filled in on read.
     // The card was rendered without it and cached for a month, so it's drawn again.
     const repaired = Boolean(saved) && (await backfillPhoto(env, rollKey(player, date), dog));
@@ -321,6 +324,7 @@ export async function handleBot(request, url, env) {
       // The website board's progress number (src/progress.js). A test roll adds nothing.
       await recordRoll(env, player, dog);
       await recordLitter(env, player, date, dog, parents, { name });
+      await recordEx(env, date, dog, exFrom, { name });
     }
 
     // discordId rides along so a digest can @mention the player and find their card
@@ -349,6 +353,7 @@ export async function handleBot(request, url, env) {
 
     return json({
       ...present(dog, cardUrl(url.origin, player, date), url.origin, player),
+      ...(await leftBy(env, player, date)),
       replayed: Boolean(saved),
     });
   }
@@ -363,10 +368,12 @@ export async function handleBot(request, url, env) {
     if (!DATE_RE.test(date)) return json({ error: "invalid date" }, 400);
 
     const saved = await env.STORE.get(rollKey(player, date), "json");
-    if (!saved) return json({ pending: true, date });
+    const left = await leftBy(env, player, date);
+    if (!saved) return json({ pending: true, date, ...left });
 
     return json({
       ...present(saved, cardUrl(url.origin, player, date), url.origin, player),
+      ...left,
       replayed: true,
     });
   }

@@ -9,7 +9,7 @@ import {
   FRIEND_TRAIT_COUNT_MIN, FRIEND_TRAIT_COUNT_MAX,
 } from "./content/index.js";
 
-function mulberry32(seed) {
+export function mulberry32(seed) {
   return function () {
     seed |= 0;
     seed = (seed + 0x6d2b79f5) | 0;
@@ -201,6 +201,11 @@ function rollFriend(playerId, dateStr) {
   };
 }
 
+// `friend` as the rolls take it: true for the day's own, or one already dealt, which is how
+// an ex-friend arrives (src/exes.js).
+const friendFor = (friend, playerId, dateStr) =>
+  friend === true ? rollFriend(playerId, dateStr) : friend || null;
+
 // `frog` and `friend` override the day's own answers, for /dev and the preview scripts.
 export function rollDailyDog(playerId, dateStr = today(), opts = {}) {
   const { frog = isFrogDay(playerId, dateStr) } = opts;
@@ -228,7 +233,7 @@ export function rollDailyDog(playerId, dateStr = today(), opts = {}) {
     rarityColor: rarity.color,
     rarityGlow: rarity.glow,
     breedValue: breedValue(breed),
-  }, background, modifiers, friend ? rollFriend(playerId, dateStr) : null);
+  }, background, modifiers, friendFor(friend, playerId, dateStr));
 }
 
 // ---------- puppies ----------
@@ -299,7 +304,7 @@ export function rollPuppy(playerId, dateStr, parents, { friend = isFriendDay(pla
     rarityColor: rarity.color,
     rarityGlow: rarity.glow,
     breedValue: breedValue(breed),
-  }, background, modifiers, friend ? rollFriend(playerId, dateStr) : null);
+  }, background, modifiers, friendFor(friend, playerId, dateStr));
   chosen.forEach((c, i) => { if (c.from !== null) dog.modifiers[i].from = c.from; });
   dog.puppy = {
     parents: parents.map(({ dog: p, owner, kennel }) => ({

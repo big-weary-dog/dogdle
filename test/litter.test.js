@@ -10,8 +10,8 @@ import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { handleBot, botPlayerId } from "../src/bot.js";
 import { rollDailyDog, rollPuppy, isPuppyDay, isFrogDay, today, PUPPY_CHANCE } from "../src/roll.js";
-import { dealDog, yesterday, litterKey } from "../src/litter.js";
-import { rollKey, dayKey, boardRow } from "../src/keys.js";
+import { dealDog, litterKey } from "../src/litter.js";
+import { rollKey, dayKey, boardRow, yesterday } from "../src/keys.js";
 import { MODIFIERS, MODIFIER_COUNT_MIN, MODIFIER_COUNT_MAX } from "../src/content/index.js";
 import { setLogSink } from "../src/log.js";
 import { friendTotal } from "../public/friend.js";
@@ -72,7 +72,7 @@ const puppySnowflake = (date) =>
   find((i) => String(300000000000000000n + BigInt(i)), (s) => isPuppyDay(botPlayerId(s), date));
 
 // A stored roll and its board row, the way the routes write them.
-function seed(e, player, date, name, dog = rollDailyDog(player, date, { frog: false }), extra = {}) {
+function seed(e, player, date, name, dog = rollDailyDog(player, date, { frog: false, friend: false }), extra = {}) {
   const stored = { ...dog, player: name, ...extra };
   e.STORE.store.set(rollKey(player, date), { value: JSON.stringify(stored),
     metadata: { date, score: dog.score, breed: dog.breed, name: dog.name, ...extra } });

@@ -95,7 +95,7 @@ function render(dog) {
       category: `${m.category}${m.effect ? ` · ${m.effect.type}/${m.effect.layer}` : ""}${m.from !== undefined ? ` · 🍼 from ${dog.puppy.parents[m.from].name}` : ""}`,
       value: m.value,
     })),
-    ...friendRows(dog.friend).map((row) => ({ ...row, category: row.brought ? "friend trait" : `friend · ${dog.friend.key}` })),
+    ...friendRows(dog.friend).map((row) => ({ ...row, category: row.value === undefined ? "ex-friend" : row.brought ? "friend trait" : `friend · ${dog.friend.key}` })),
   ];
 
   for (const row of rows) {
@@ -106,7 +106,7 @@ function render(dog) {
     li.querySelector(".mod-cat").textContent = row.category;
     li.querySelector(".mod-label").append(document.createTextNode(row.label));
     const v = li.querySelector(".mod-value");
-    v.textContent = signed(row.value);
+    v.textContent = row.value === undefined ? "" : signed(row.value);
     v.className = `mod-value ${row.value > 0 ? "pos" : row.value < 0 ? "neg" : ""}`;
     list.appendChild(li);
   }
@@ -115,7 +115,7 @@ function render(dog) {
 }
 
 async function reroll(seed = crypto.randomUUID(), { frog = false, puppy = false, friend = false } = {}) {
-  const res = await fetch(`/api/dev-roll?seed=${encodeURIComponent(seed)}${frog ? "&frog=1" : ""}${puppy ? "&puppy=1" : ""}${friend ? "&friend=1" : ""}`);
+  const res = await fetch(`/api/dev-roll?seed=${encodeURIComponent(seed)}${frog ? "&frog=1" : ""}${puppy ? "&puppy=1" : ""}${friend ? `&friend=${friend === "ex" ? "ex" : 1}` : ""}`);
   render(await res.json());
 }
 
@@ -123,6 +123,7 @@ el("rerollBtn").onclick = () => reroll();
 el("frogBtn").onclick = () => reroll(undefined, { frog: true });
 el("puppyBtn").onclick = () => reroll(undefined, { puppy: true });
 el("friendBtn").onclick = () => reroll(undefined, { friend: true });
+el("exBtn").onclick = () => reroll(undefined, { friend: "ex" });
 
 // Cycles quickly so you can eyeball a lot of combinations in a few seconds.
 let spinning = null;

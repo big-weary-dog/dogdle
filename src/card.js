@@ -12,7 +12,7 @@ import { RasterSurface } from "./raster.js";
 import { paintWorld, createLayers } from "../public/effects.js";
 import { GIFEncoder, quantize, applyPalette } from "../public/vendor/gifenc.js";
 import { FROG } from "./content/index.js";
-import { drawFriend, friendSize, friendLabel, friendTotal, friendBob } from "../public/friend.js";
+import { drawFriend, friendSize, friendLabel, friendTotal, friendBob, exLine } from "../public/friend.js";
 import {
   drawText, drawEmoji, fillRect, blitSurface, hexToRgb, textWidth, fitText, wrapText,
   drawPhotoEllipse, decodePhoto, drawHero, drawShadow,
@@ -79,7 +79,7 @@ function drawBuddy(scene, ctx, friend, sceneW, h, t = 0) {
 }
 
 // Beside it, its status box, the way a virtual pet has one: its name and what it's worth,
-// then a line for each trait it brought. The sidebar is full of the dog, so this is where
+// then who it left, if it's an ex, and a line for each trait it brought. The sidebar is full of the dog, so this is where
 // a friend's own numbers live; its sidebar row is their total. Drawn over the front
 // effects, which would otherwise fog the text.
 const STATS_LINE = 13;
@@ -88,7 +88,7 @@ const STATS_ICON = 11;
 const statsBox = (friend, sceneW, h) => {
   const at = buddyAt(friend, sceneW, h);
   const x = at.x + at.w + 7;
-  const height = (1 + friend.traits.length) * STATS_LINE + STATS_PAD * 2 - 2;
+  const height = (1 + (friend.ex ? 1 : 0) + friend.traits.length) * STATS_LINE + STATS_PAD * 2 - 2;
   return { x, y: at.ground + 4 - height, w: sceneW - x - 6, h: height };
 };
 // Room for one line of a friend trait, which is what content/friends.js writes to. The
@@ -96,6 +96,8 @@ const statsBox = (friend, sceneW, h) => {
 const ANY_FRIEND = { sprite: [".".repeat(14)], traits: [] };
 export const friendTraitRoom = (value, sceneW = CARD.sceneWidth) =>
   statsBox(ANY_FRIEND, sceneW, CARD.height).w - STATS_PAD * 2 - STATS_ICON - 5 - textWidth("sm", signed(value)) - 5;
+
+const ascii = (s) => String(s || "").replace(/[^\x20-\x7e]/g, "").replace(/ +/g, " ").trim();
 
 function drawBuddyStats(scene, ctx, friend, sceneW, h) {
   if (!friend) return;
@@ -108,7 +110,7 @@ function drawBuddyStats(scene, ctx, friend, sceneW, h) {
   const left = box.x + STATS_PAD, right = box.x + box.w - STATS_PAD;
   const line = (n, icon, text, value, color) => {
     const baseline = box.y + STATS_PAD + 9 + n * STATS_LINE;
-    const valueText = signed(value);
+    const valueText = value === null ? "" : signed(value);
     const valueW = textWidth("sm", valueText);
     if (icon) drawEmoji(scene, icon, left, baseline - 9.5, STATS_ICON);
     const textX = icon ? left + STATS_ICON + 5 : left;
@@ -116,7 +118,10 @@ function drawBuddyStats(scene, ctx, friend, sceneW, h) {
     drawText(scene, "sm", valueText, right - valueW, baseline, value > 0 ? GREEN : value < 0 ? RED : MUTED);
   };
   line(0, null, friendLabel(friend), friend.value, FRIEND_TEXT);
-  friend.traits.forEach((t, i) => line(i + 1, t.emoji, t.text, t.value, WHITE));
+  // A player's name can hold anything; what the atlas can't draw is dropped.
+  if (friend.ex) line(1, "💔", exLine({ ex: { ...friend.ex, owner: ascii(friend.ex.owner) } }), null, MUTED);
+  const first = friend.ex ? 2 : 1;
+  friend.traits.forEach((t, i) => line(i + first, t.emoji, t.text, t.value, WHITE));
 }
 
 // One row per scoring thing, so the rows visibly add up to the number above them. The

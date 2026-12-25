@@ -12,17 +12,12 @@
 
 import { rollDailyDog, rollPuppy, isPuppyDay, hashString } from "./roll.js";
 import { FROG } from "./content/index.js";
-import { rollKey } from "./keys.js";
+import { rollKey, listAll, yesterday } from "./keys.js";
+import { exFor } from "./exes.js";
 import { ownerRecord, discordLinkedTo } from "./accounts.js";
 import { log } from "./log.js";
 
 export const litterKey = (parent, date, puppy) => `litter:${parent}:${date}:${puppy}`;
-
-export function yesterday(date) {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
-}
 
 const isParentRow = (row) => row && !row.test && row.breed !== FROG.breed;
 
@@ -35,17 +30,6 @@ export async function publicKennel(env, player) {
   }
   const owner = await ownerRecord(env, player);
   return owner?.username ? `/kennel/${owner.username}` : null;
-}
-
-async function listAll(env, prefix) {
-  const keys = [];
-  let cursor;
-  do {
-    const listed = await env.STORE.list({ prefix, cursor });
-    keys.push(...listed.keys);
-    cursor = listed.list_complete === false ? listed.cursor : undefined;
-  } while (cursor);
-  return keys;
 }
 
 // The two parents, or null for a plain day.
@@ -77,17 +61,22 @@ async function parentsFor(env, player, date) {
 }
 
 // Today's dog for a player who hasn't rolled yet: a plain dog, or on a puppy day a puppy.
-// Returns the parents too, so the caller can record the litter once the puppy is stored.
+// Either may come with a friend that left somebody else's dog for it (src/exes.js).
+// Returns the parents too, and `exFrom`, the player that friend left, so the caller can
+// record the litter and the breakup once the dog is stored.
 export async function dealDog(env, player, date) {
-  if (!isPuppyDay(player, date)) return { dog: rollDailyDog(player, date) };
+  const ex = await exFor(env, player, date);
+  const opts = ex ? { friend: ex.friend } : {};
+  const extra = ex ? { exFrom: ex.from } : {};
+  if (!isPuppyDay(player, date)) return { dog: rollDailyDog(player, date, opts), ...extra };
   let parents = null;
   try {
     parents = await parentsFor(env, player, date);
   } catch (err) {
     log.warn("litter.parents_failed", { player, date, err });
   }
-  if (!parents) return { dog: rollDailyDog(player, date) };
-  return { dog: rollPuppy(player, date, parents), parents };
+  if (!parents) return { dog: rollDailyDog(player, date, opts), ...extra };
+  return { dog: rollPuppy(player, date, parents, opts), parents, ...extra };
 }
 
 // Both parents' kennels list the puppy. Never fails the roll that made it.

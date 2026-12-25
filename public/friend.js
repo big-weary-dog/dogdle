@@ -16,6 +16,13 @@ export const friendLabel = (friend) => `${friend.shiny ? "Shiny " : ""}${friend.
 // What the friend adds to the score: itself, plus everything it brought.
 export const friendTotal = (friend) => friend.value + friend.traits.reduce((sum, t) => sum + t.value, 0);
 
+const whose = ({ owner, breed }) => `${owner || "somebody"}'s ${breed}`;
+
+// A friend that was on someone else's dog yesterday (src/exes.js), told from both sides:
+// under the friend, and to the player it left.
+export const exLine = (friend) => `Left ${whose(friend.ex)}`;
+export const leftLine = (left) => `💔 ${left.friend} left you for ${whose(left)}, ${left.dog}.`;
+
 // Top-left at (x, y), `px` pixels per sprite pixel. Runs of one colour go down as one rect.
 export function drawFriend(ctx, friend, x, y, px) {
   const colors = { ...friend.colors, ...FIXED };
@@ -34,9 +41,10 @@ export function drawFriend(ctx, friend, x, y, px) {
 }
 
 // The rows a friend adds under a dog's own on the page: itself, then each trait it
-// brought. On the card it's one row and a status box instead (src/card.js).
+// brought. Being an ex has no `value`: it's not worth anything. On the card it's one row and a status box instead (src/card.js).
 export const friendRows = (friend) => !friend ? [] : [
   { label: `${FRIEND_EMOJI} Friend: ${friendLabel(friend)}`, value: friend.value, friend: true },
+  ...(friend.ex ? [{ label: `💔 ${exLine(friend)} for this`, friend: true, brought: true }] : []),
   ...friend.traits.map((t) => ({ label: `${t.emoji} ${t.text}`, value: t.value, friend: true, brought: true })),
 ];
 

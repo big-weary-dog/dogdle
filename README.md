@@ -65,6 +65,9 @@ name and one to three traits of its own (*Pays rent*, *Poops on the screen*), an
 it counts toward the dog's score, for better or worse. One friend in sixteen is shiny.
 That's worth nothing.
 
+Friends don't always stay. Yours may leave overnight and turn up at the feet of somebody
+else's dog, with the same name and the same traits. You will be told whose.
+
 Breed rarity is kept small on purpose. A Legendary breed is a nice start, not a win: six
 traits easily outweigh six points, so a Common pug can be a Platonic Ideal and a Legendary
 Dhole can be a disaster.

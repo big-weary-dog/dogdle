@@ -34,6 +34,7 @@ the Read tool; don't guess at how a visual looks from its data.
 | `src/kennel.js` | A player's collection (`/api/bot/kennel`) and its album image. |
 | `src/keys.js` | KV key layout and leaderboard rows, shared by web and bot. |
 | `src/litter.js` | Puppy Day: picks a puppy's parents (your last dog × someone's dog from yesterday's board) and keeps `litter:` records for kennels. `rollPuppy` in `src/roll.js` deals it. |
+| `src/exes.js` | Ex-friends: yesterday's FRIEND leaves its dog for someone else's today, and `ex:` records tell whoever was left. |
 | `src/progress.js` | The board's progress % per player: `seen:<player>` records, updated on each roll, backfilled on first board view. Shares the kennel's denominators. |
 | `src/accounts.js` | Web accounts (`/api/account*`): public username + emoji PIN over a private player id, `playsAs`, and Discord linking. |
 | `src/images.js` | Where rendered cards and albums live: R2 (`IMAGES`, bucket `dogdle-images`), KV as the fallback. |

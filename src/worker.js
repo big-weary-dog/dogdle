@@ -5,6 +5,7 @@ import { PLAYER_ID_RE, DATE_RE, rollKey, dayKey, cleanName, boardRow, visibleRow
 import { megaKennel } from "./mega.js";
 import { recordRoll, boardProgress } from "./progress.js";
 import { dealDog, recordLitter } from "./litter.js";
+import { recordEx, leftBy } from "./exes.js";
 import { handleAccount, playsAs, publicAccount, webRow } from "./accounts.js";
 import { putCard, getCardEntry, hasCard, getAlbum } from "./images.js";
 import { log } from "./log.js";
@@ -73,17 +74,17 @@ async function route(request, url, env) {
       // A roll whose photo never resolved repairs itself here rather than staying
       // pictureless until midnight.
       await backfillPhoto(env, rollKey(player, date), saved);
-      return Response.json({ ...saved, replayed: true }, { headers: { "cache-control": "no-store" } });
+      return Response.json({ ...saved, ...(await leftBy(env, player, date)), replayed: true }, { headers: { "cache-control": "no-store" } });
     }
 
     // A peek reports whether today's dog exists without dealing one. Page load uses it,
     // so opening the site can't silently consume the roll before the lever is pulled.
     if (url.searchParams.get("peek")) {
-      return Response.json({ pending: true }, { headers: { "cache-control": "no-store" } });
+      return Response.json({ ...(await leftBy(env, player, date)), pending: true }, { headers: { "cache-control": "no-store" } });
     }
 
     // Now and then a puppy (src/litter.js).
-    const { dog, parents } = await dealDog(env, player, date);
+    const { dog, parents, exFrom } = await dealDog(env, player, date);
     dog.photo = await photoFor(dog);
     dog.player = name;
 
@@ -96,8 +97,9 @@ async function route(request, url, env) {
     // The board's progress number: this dog's finds join the player's record (src/progress.js).
     await recordRoll(env, player, dog);
     await recordLitter(env, player, date, dog, parents, { name });
+    await recordEx(env, date, dog, exFrom, { name });
 
-    return Response.json(dog, { headers: { "cache-control": "no-store" } });
+    return Response.json({ ...dog, ...(await leftBy(env, player, date)) }, { headers: { "cache-control": "no-store" } });
   }
 
   // A name entered after rolling still needs to reach the board.
@@ -158,10 +160,15 @@ async function route(request, url, env) {
   // Unlimited rerolls for playtesting. Everything it can reach is already public in the
   // client bundle, so there's nothing to gate -- it just skips the once-a-day lock.
   // `frog=1` forces a frog, which otherwise turns up once in forty; `puppy=1` a puppy of
-  // two made-up parents, which otherwise needs yesterday's board; `friend=1` a FRIEND.
+  // two made-up parents, which otherwise needs yesterday's board; `friend=1` a FRIEND
+  // and `friend=ex` one that just left somebody.
   if (url.pathname === "/api/dev-roll") {
     const seed = url.searchParams.get("seed") || crypto.randomUUID();
-    const befriend = url.searchParams.get("friend") ? { friend: true } : {};
+    const wanted = url.searchParams.get("friend");
+    const theirs = wanted === "ex" && rollDailyDog(`dev-${seed}-ex`, today(), { frog: false, friend: true });
+    const befriend = theirs
+      ? { friend: { ...theirs.friend, ex: { owner: "Kevin", dog: theirs.name, breed: theirs.breed } } }
+      : wanted ? { friend: true } : {};
     const force = { ...(url.searchParams.get("frog") ? { frog: true } : {}), ...befriend };
     const dog = url.searchParams.get("puppy")
       ? rollPuppy(`dev-${seed}`, today(), ["ma", "pa"].map((who) => ({

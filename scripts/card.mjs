@@ -7,6 +7,7 @@
 //   node scripts/card.mjs alice,bob 2026-09-22      those players on that day
 //   node scripts/card.mjs alice --frog              whatever alice was, as a frog
 //   node scripts/card.mjs alice --friend            whatever alice was, with a FRIEND
+//   node scripts/card.mjs alice --ex                the same, and it left Kevin's dog for her
 //
 // The output is an animated GIF; open it with the Read tool to see the first frame.
 
@@ -16,11 +17,12 @@ import { rollDailyDog, today } from "../src/roll.js";
 import { frogPhoto } from "../src/photo.js";
 
 const args = process.argv.slice(2);
-const frog = { ...(args.includes("--frog") ? { frog: true } : {}), ...(args.includes("--friend") ? { friend: true } : {}) };
+const frog = { ...(args.includes("--frog") ? { frog: true } : {}), ...(args.includes("--friend") || args.includes("--ex") ? { friend: true } : {}) };
 const [playerArg = "sample-1,sample-2,sample-3", date = today()] = args.filter((a) => !a.startsWith("--"));
 
 for (const player of playerArg.split(",")) {
   const dog = rollDailyDog(player, date, frog);
+  if (args.includes("--ex") && dog.friend) dog.friend.ex = { owner: "Kevin", dog: "Biscuit", breed: "Labrador Retriever" };
   const started = process.hrtime.bigint();
   const frogPath = dog.frog && frogPhoto(dog);
   const gif = renderCardGif(dog, frogPath ? { photo: readFileSync(`public${frogPath}`) } : {});

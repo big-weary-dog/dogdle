@@ -4,6 +4,7 @@
 //   roll:<player>:<date>    the dog that was dealt (the value; also a player's history)
 //   day:<date>:<player>     the global leaderboard index for a date
 //   guild:<guild>:<date>:<player>   the same, scoped to one Discord server
+//   ex:<date>:<player>      who that day's friend left this player for (src/exes.js)
 //   card:<player>:<date>    the rendered share image
 //   kennel:<player>:<stamp> a rendered album; the stamp changes whenever a dog is added
 //
@@ -21,6 +22,24 @@ export const dayKey = (date, player) => `day:${date}:${player}`;
 export const guildKey = (guild, date, player) => `guild:${guild}:${date}:${player}`;
 export const kennelKey = (player, stamp) => `kennel:${player}:${stamp}`;
 
+export function yesterday(date) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+// Every key under a prefix, however many pages that takes.
+export async function listAll(env, prefix) {
+  const keys = [];
+  let cursor;
+  do {
+    const listed = await env.STORE.list({ prefix, cursor });
+    keys.push(...listed.keys);
+    cursor = listed.list_complete === false ? listed.cursor : undefined;
+  } while (cursor);
+  return keys;
+}
+
 export const cleanName = (raw) =>
   String(raw || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 20);
 
@@ -37,6 +56,7 @@ export const boardRow = (name, dog) => ({
   emoji: dog.background.emoji,
   ...(dog.puppy ? { puppy: true } : {}),
   ...(dog.friend ? { friend: true } : {}),
+  ...(dog.friend?.ex ? { ex: true } : {}),
   // Smoke-test rolls are real rolls -- same generator, same card -- they just don't count.
   ...(dog.test ? { test: true } : {}),
 });

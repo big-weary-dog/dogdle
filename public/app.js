@@ -1,6 +1,6 @@
 import { Scene, subjectStyle } from "/effects.js";
 import { accountGate, ensureIdentified, username } from "/account.js";
-import { FRIEND_EMOJI, friendLabel, friendRows, paintFriendCanvas } from "/friend.js";
+import { FRIEND_EMOJI, friendLabel, friendRows, exLine, leftLine, paintFriendCanvas } from "/friend.js";
 
 const PLAYER_KEY = "dogdle-player-id";
 const NAME_KEY = "dogdle-name";
@@ -84,7 +84,7 @@ function fillBoard(rows, mode) {
     const what = document.createElement("span");
     what.className = "what";
     what.textContent = mode === "today"
-      ? `${row.emoji || ""} ${row.puppy ? "🍼 " : ""}${row.friend ? `${FRIEND_EMOJI} ` : ""}${row.dog} the ${row.breed}`
+      ? `${row.emoji || ""} ${row.puppy ? "🍼 " : ""}${row.friend ? `${FRIEND_EMOJI}${row.ex ? "💔" : ""} ` : ""}${row.dog} the ${row.breed}`
       : `${row.puppy ? "🍼 " : ""}${row.friend ? `${FRIEND_EMOJI} ` : ""}${row.name} the ${row.breed}`;
 
     const pts = document.createElement("span");
@@ -183,7 +183,15 @@ function renderPuppy(dog) {
   });
 }
 
+// Told on every visit that day, before the lever or after: a friend can leave at any hour.
+function renderLeft(left) {
+  const line = el("leftLine");
+  line.hidden = !left;
+  if (left) line.textContent = leftLine(left);
+}
+
 function renderResult(dog) {
+  renderLeft(dog.left);
   el("dogName").textContent = dog.name;
   el("breedName").textContent = dog.breed;
   renderPuppy(dog);
@@ -235,7 +243,7 @@ function renderResult(dog) {
 
     const value = document.createElement("span");
     value.className = `mod-value ${row.value > 0 ? "pos" : row.value < 0 ? "neg" : ""}`;
-    value.textContent = signed(row.value);
+    value.textContent = row.value === undefined ? "" : signed(row.value);
 
     li.append(label, value);
     list.appendChild(li);
@@ -261,6 +269,7 @@ function renderResult(dog) {
       ...dog.modifiers.map((m) => `${m.emoji} ${m.text} (${signed(m.value)})`),
       ...(dog.friend ? [
         `${FRIEND_EMOJI} Friend: ${friendLabel(dog.friend)} (${signed(dog.friend.value)})`,
+        ...(dog.friend.ex ? [`   💔 ${exLine(dog.friend)} for this`] : []),
         ...dog.friend.traits.map((t) => `   ${t.emoji} ${t.text} (${signed(t.value)})`),
       ] : []),
       `Score: ${signed(dog.score)} — ${dog.qualityLabel}`,
@@ -520,6 +529,7 @@ async function init() {
     );
     if (res.ok) {
       const dog = await res.json();
+      renderLeft(dog.left);
       if (dog.replayed) {
         localStorage.setItem(cacheKey(), JSON.stringify(dog));
         showDog(dog, { animate: false });

@@ -129,6 +129,19 @@ and its numbers, so nothing breaks if you ignore it, but a friend is worth a �
 `label`, and a `shiny` one (one friend in sixteen) is worth more noise than that. Board
 rows for a dog with a friend carry `"friend": true`.
 
+Friends **leave**. When one was on someone else's dog yesterday, `friend` also has
+`"ex": { "owner": "Kevin", "dog": "Biscuit", "breed": "Pug" }` (whose dog it walked out
+on; `owner` can be an empty string), and the board row has `"ex": true`. The player who was
+left hears about it the same day: their own `roll` and `dog` payloads, pending or not,
+carry
+
+```json
+"left": { "friend": "Greg the Toastling", "owner": "Zoe", "dog": "Waffles", "breed": "Beagle" }
+```
+
+which is worth a line like "💔 Greg the Toastling left you for Zoe's Beagle". It is live: it
+can appear on a replay after being absent from the first roll.
+
 ### `GET /api/bot/dog?discordId=…&date=…`
 
 The same payload **without dealing a dog**. Returns `{ "pending": true, "date": "…" }` if

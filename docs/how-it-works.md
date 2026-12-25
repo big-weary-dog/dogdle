@@ -112,6 +112,28 @@ A frog has no friends. A puppy can have one, on the same days a dog would.
 `rollDailyDog(player, date, { friend: true })` forces one: `/dev` has a 👾 button, and
 `npm run card -- alice --friend` renders the card.
 
+#### Ex-friends
+
+A friend may be gone the next day, and on someone else's dog (`src/exes.js`). When the lever
+is pulled, two draws with their own hashes decide it: today's dog is one friends leave for
+(`POACH_CHANCE`, 1 in 3, and never one that has a friend coming or is a frog), and a friend
+from yesterday's board is the leaving kind (`LEAVES_CHANCE`, half of them). It arrives
+exactly as it was dealt, same name, shine and traits, with `friend.ex` saying whose dog it
+left. It can leave again the day after.
+
+- **Friends can't pile up.** Only half can move on, so however busy the board, there are at
+  most about twice the friends that new ones alone would make.
+- **The average holds.** Which friend moves has nothing to do with its worth, so exes are
+  worth 0 on average like any other. Being an ex scores nothing itself.
+- **Nobody's dog changes.** The dog it left was dealt with a friend and keeps it, score and
+  all. What its owner gets is a line on the page, 💔 "left you for Kevin's Pug, Biscuit",
+  read live from an `ex:` record because it can happen after they've rolled.
+- **One new home each.** That record also marks the friend as taken. KV is eventually
+  consistent, so two pulls within a minute can both get it.
+
+Only board names travel, never a player id. An error anywhere means an ordinary dog.
+`/dev` has a 💔 button, and `npm run card -- alice --ex` renders the card.
+
 ### Holiday seasons
 
 Around a holiday, dogs dress for it. Each season in `src/content/seasons/` has a date (fixed,
@@ -377,6 +399,7 @@ One KV namespace, separated by key prefix:
 | `card:<player>:<date>` | A share card from before the move to R2 (below), 30-day TTL |
 | `kennel:<player>:<stamp>` | A kennel album from before the move to R2, 7-day TTL |
 | `seen:<player>` | What a player's dogs have turned up, for the board's progress %; the counts are in **list metadata** |
+| `ex:<date>:<player>` | Who that day's friend left this player for, in **list metadata**; expires after three days |
 | `litter:<parent>:<date>:<puppy>` | A puppy one of this player's dogs had, for the kennel's Puppies shelf; the row is in **list metadata** |
 | `user:<username>` | A web account: its handle, private player id, hashed PIN, linked Discord id |
 | `owner:<player>` | Private id → username (also in list metadata, for the mega-kennel) |
