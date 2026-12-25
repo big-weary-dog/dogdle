@@ -1,4 +1,4 @@
-// Dogdle Friends (TM). About one dog in fifteen turns up with a FRIEND: a small, stupid
+// Dogdle Friends (TM). About one dog in ten turns up with a FRIEND: a small, stupid
 // creature of no known species that stands next to it, has a name, and has opinions.
 //
 // A friend is a trait with a body. It scores like one -- the species is worth something,
@@ -13,7 +13,7 @@
 // Whether a dog has a friend is decided by its own hash, apart from the dog's generator,
 // so friends arriving re-dealt nothing about any dog. Frogs don't get one.
 
-export const FRIEND_CHANCE = 1 / 15;
+export const FRIEND_CHANCE = 1 / 10;
 // A shiny one is a different colour. It is not worth anything. That's the point of them.
 export const FRIEND_SHINY_CHANCE = 1 / 16;
 
