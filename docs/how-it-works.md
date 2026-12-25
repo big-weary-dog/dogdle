@@ -74,7 +74,7 @@ under 200KB), add them to `FROG_PHOTOS` with their credit, then run it again wit
 
 ### Friends
 
-About one dog in twenty (`FRIEND_CHANCE`) turns up with a **FRIEND**: a small, stupid
+About one dog in fifteen (`FRIEND_CHANCE`) turns up with a **FRIEND**: a small, stupid
 creature that stands at its feet. Dogdle Friends (TM) are a trait with a body. A friend has
 a species (8 of them in `src/content/friends.js`: Glorp, Eggling, Legfish, Pebbl and so on),
 a name of its own from 26 (Blorbo, Tiny Dave, Unit 7), and 1–3 traits from its own table of

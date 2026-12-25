@@ -216,7 +216,7 @@ test("forcing a day's answer doesn't change the dog underneath", () => {
 
 // ---------- friends (content/friends.js) ----------
 
-test("about one dog in twenty has a friend, and a frog never does", () => {
+test("about one dog in fifteen has a friend, and a frog never does", () => {
   const rolled = sample(8000);
   const dogs = rolled.filter((d) => !d.frog);
   const rate = dogs.filter((d) => d.friend).length / dogs.length;

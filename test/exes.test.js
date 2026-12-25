@@ -11,6 +11,7 @@ import { rollDailyDog, rollPuppy, isFrogDay, isFriendDay, isPuppyDay, today } fr
 import { dealDog } from "../src/litter.js";
 import { exFor, exKey, recordEx, isLeaving, isPoachDay, LEAVES_CHANCE, POACH_CHANCE } from "../src/exes.js";
 import { rollKey, dayKey, boardRow, yesterday } from "../src/keys.js";
+import { FRIEND_CHANCE } from "../src/content/index.js";
 import { friendTotal, friendLabel, friendRows, exLine, leftLine } from "../public/friend.js";
 import { composeCard } from "../src/card.js";
 import { setLogSink } from "../src/log.js";
@@ -168,7 +169,8 @@ test("friends don't pile up over a busy month, or tilt the average", async () =>
     }
   }
   assert.ok(exes > 50, `only ${exes} exes`);
-  assert.ok(friends / rolls < 0.13, `${(friends / rolls * 100).toFixed(1)}% of dogs have a friend`);
+  // Half of them can move on, so the ceiling is twice the new ones (plus sampling noise).
+  assert.ok(friends / rolls < 2 * FRIEND_CHANCE + 0.02, `${(friends / rolls * 100).toFixed(1)}% of dogs have a friend`);
   assert.ok(Math.abs(worth / rolls) < 0.15, `friends are worth ${(worth / rolls).toFixed(3)} a dog`);
 });
 

@@ -59,7 +59,7 @@ with the parent it came from. The puppy also turns up in both parents' kennels.
 
 ### 👾 Dogdle Friends (TM)
 
-About one dog in twenty turns up with a **FRIEND**: a small pixel creature of no known
+About one dog in fifteen turns up with a **FRIEND**: a small pixel creature of no known
 species (a Glorp, an Eggling, a Legfish) that stands at its feet and bobs. It has its own
 name and one to three traits of its own (*Pays rent*, *Poops on the screen*), and all of
 it counts toward the dog's score, for better or worse. One friend in sixteen is shiny.

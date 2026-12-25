@@ -169,7 +169,7 @@ export function isFrogDay(playerId, dateStr) {
 
 // ---------- friends ----------
 //
-// About one dog in twenty has a FRIEND (content/friends.js). Its own hash once more, so
+// About one dog in fifteen has a FRIEND (content/friends.js). Its own hash once more, so
 // friends arriving re-dealt no dog: a day with a friend is the dog it always was, plus
 // one. A frog has no friends.
 const friendRng = (playerId, dateStr) => mulberry32(hashString(`friend:${playerId}:${dateStr}`));

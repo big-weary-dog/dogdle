@@ -109,7 +109,7 @@ trait it inherited carries `from`, the parent's name:
 `kennel` is null when that parent's owner has no public kennel. Worth a 🍼 and a shout
 to the other parent's owner. Board rows for a puppy carry `"puppy": true`.
 
-About one dog in twenty has a **FRIEND**: a small, stupid creature standing at its feet,
+About one dog in fifteen has a **FRIEND**: a small, stupid creature standing at its feet,
 with a name and traits of its own. The payload then carries a `friend` object:
 
 ```json

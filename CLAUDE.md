@@ -26,7 +26,7 @@ the Read tool; don't guess at how a visual looks from its data.
 | Where | What |
 |---|---|
 | `src/content/` | Everything a player sees: `traits/<category>.js`, `backgrounds.js`, `names.js`, `tiers.js`, and `frogs.js` (the ~1-in-40 intruders, with their own traits). `index.js` is the barrel. |
-| `src/content/friends.js` | Dogdle Friends (TM): the 1-in-20 creature at a dog's feet. Species (pixel sprites), names, and its own small trait pool. `public/friend.js` draws it, for the page and the card. |
+| `src/content/friends.js` | Dogdle Friends (TM): the 1-in-15 creature at a dog's feet. Species (pixel sprites), names, and its own small trait pool. `public/friend.js` draws it, for the page and the card. |
 | `src/content/seasons/` | Holidays: one file each with its dates, window, traits and places; `calendar.js` does the dates. `seasonal()` in `src/roll.js` deals them, boosted, around the day. |
 | `src/roll.js` | The deterministic generator. `hash(player:date)` seeds the PRNG. |
 | `src/breeds.js` | Breed table, Dog CEO slugs, rarity weights and values. |

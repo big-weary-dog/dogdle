@@ -81,7 +81,7 @@ function present(dog, imageUrl, origin, player) {
       parents: dog.puppy.parents.map((p) => ({ name: p.name, breed: p.breed, owner: p.owner,
         kennel: p.kennel ? `${origin}${p.kennel}` : null })),
     } } : {}),
-    // About one dog in twenty has a FRIEND (content/friends.js): a small creature with a
+    // About one dog in fifteen has a FRIEND (content/friends.js): a small creature with a
     // name and traits of its own. `total` is what it adds to the score, all told.
     ...(dog.friend ? { friend: {
       name: dog.friend.name, species: dog.friend.species, shiny: Boolean(dog.friend.shiny),
