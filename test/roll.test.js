@@ -4,10 +4,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { rollDailyDog, isFrogDay, today, DAY_ZONE } from "../src/roll.js";
+import { rollDailyDog, rollPuppy, isFrogDay, isFriendDay, today, DAY_ZONE } from "../src/roll.js";
 import {
   MODIFIERS, QUALITY_TIERS, MODIFIER_COUNT_MIN, MODIFIER_COUNT_MAX, FROG, FROG_CHANCE, FROG_TRAITS,
+  FRIEND_CHANCE, FRIEND_SHINY_CHANCE, FRIEND_SPECIES, FRIEND_NAMES, FRIEND_TRAITS,
+  FRIEND_TRAIT_COUNT_MIN, FRIEND_TRAIT_COUNT_MAX,
 } from "../src/content/index.js";
+import { friendTotal } from "../public/friend.js";
 import { BREEDS, RARITY_VALUE, breedValue } from "../src/breeds.js";
 
 const sample = (n, date = "2026-09-19") =>
@@ -34,7 +37,8 @@ test("different players mostly get different dogs", () => {
 test("score equals the breed plus the background plus its modifiers, every time", () => {
   for (const dog of sample(500)) {
     const expected =
-      dog.breedValue + dog.background.value + dog.modifiers.reduce((sum, m) => sum + m.value, 0);
+      dog.breedValue + dog.background.value + dog.modifiers.reduce((sum, m) => sum + m.value, 0) +
+      (dog.friend ? friendTotal(dog.friend) : 0);
     assert.equal(dog.score, expected, `score mismatch for ${dog.name}`);
   }
 });
@@ -207,5 +211,81 @@ test("forcing a day's answer doesn't change the dog underneath", () => {
     const day = rollDailyDog(`test-player-${i}`, "2026-09-19");
     if (day.frog) continue;
     assert.deepEqual(rollDailyDog(`test-player-${i}`, "2026-09-19", { frog: false }), day);
+  }
+});
+
+// ---------- friends (content/friends.js) ----------
+
+test("about one dog in twenty has a friend, and a frog never does", () => {
+  const rolled = sample(8000);
+  const dogs = rolled.filter((d) => !d.frog);
+  const rate = dogs.filter((d) => d.friend).length / dogs.length;
+  assert.ok(Math.abs(rate - FRIEND_CHANCE) < 0.015, `${(rate * 100).toFixed(1)}% of dogs have a friend`);
+  assert.ok(rolled.every((d) => !(d.frog && d.friend)), "a frog turned up with a friend");
+  rolled.forEach((d, i) => assert.equal(Boolean(d.friend), isFriendDay(`test-player-${i}`, "2026-09-19")));
+  // Not even when asked.
+  assert.equal(rollDailyDog("a-frog", "2026-09-19", { frog: true, friend: true }).friend, undefined);
+});
+
+test("a friend is one of the species, with its sprite, and traits from its own table", () => {
+  const species = new Map(FRIEND_SPECIES.map((s) => [s.key, s]));
+  const own = new Map(FRIEND_TRAITS.map((t) => [t.text, t]));
+  const dogTraits = new Set(MODIFIERS.map((m) => m.text));
+  let shiny = 0;
+  const N = 3000;
+  for (let i = 0; i < N; i++) {
+    const { friend } = rollDailyDog(`friend-${i}`, "2026-09-19", { frog: false, friend: true });
+    const s = species.get(friend.key);
+    assert.ok(s, `unknown species ${friend.key}`);
+    assert.equal(friend.species, s.name);
+    assert.equal(friend.value, s.value);
+    assert.deepEqual(friend.sprite, s.sprite);
+    assert.deepEqual(friend.colors, friend.shiny ? s.shiny : s.colors);
+    assert.ok(FRIEND_NAMES.includes(friend.name));
+    if (friend.shiny) shiny++;
+
+    assert.ok(friend.traits.length >= FRIEND_TRAIT_COUNT_MIN && friend.traits.length <= FRIEND_TRAIT_COUNT_MAX);
+    assert.equal(new Set(friend.traits.map((t) => t.text)).size, friend.traits.length, "no trait twice");
+    for (const t of friend.traits) {
+      assert.equal(t.value, own.get(t.text)?.value, `${t.text} is not a friend trait`);
+      assert.ok(!own.get(t.text).obsolete, `${t.text} is retired`);
+      assert.ok(!dogTraits.has(t.text), `${t.text} is also a dog trait`);
+    }
+  }
+  assert.ok(Math.abs(shiny / N - FRIEND_SHINY_CHANCE) < 0.02, `${shiny} shiny friends in ${N}`);
+});
+
+test("a friend changes nothing about the dog it stands next to", () => {
+  for (let i = 0; i < 300; i++) {
+    const plain = rollDailyDog(`test-player-${i}`, "2026-09-19", { frog: false, friend: false });
+    const { friend, ...withOne } = rollDailyDog(`test-player-${i}`, "2026-09-19", { frog: false, friend: true });
+    assert.ok(friend);
+    assert.equal(withOne.score, plain.score + friendTotal(friend));
+    assert.deepEqual({ ...withOne, score: 0, qualityLabel: "", qualityColor: "", qualityEmoji: "" },
+      { ...plain, score: 0, qualityLabel: "", qualityColor: "", qualityEmoji: "" });
+  }
+});
+
+test("friends don't tilt the average dog", () => {
+  // Exactly, not statistically: species and traits are each picked evenly, so zero sums
+  // are what make a friend worth nothing on average.
+  assert.equal(FRIEND_SPECIES.reduce((sum, s) => sum + s.value, 0), 0, "species values must sum to 0");
+  assert.equal(FRIEND_TRAITS.filter((t) => !t.obsolete).reduce((sum, t) => sum + t.value, 0), 0,
+    "spawnable friend traits must sum to 0");
+  const totals = Array.from({ length: 6000 }, (_, i) =>
+    friendTotal(rollDailyDog(`friend-${i}`, "2026-09-19", { frog: false, friend: true }).friend));
+  const mean = totals.reduce((a, b) => a + b, 0) / totals.length;
+  assert.ok(Math.abs(mean) < 0.25, `the average friend is worth ${mean.toFixed(3)}, expected ~0`);
+});
+
+test("a puppy can have a friend too, on the same days a dog would", () => {
+  const parents = ["ma", "pa"].map((who) => ({ dog: rollDailyDog(`pup-${who}`, "2026-09-18", { frog: false }), owner: who, kennel: null }));
+  const pup = rollPuppy("pup-kid", "2026-09-19", parents, { friend: true });
+  assert.ok(pup.friend);
+  assert.deepEqual(pup.friend, rollDailyDog("pup-kid", "2026-09-19", { frog: false, friend: true }).friend);
+  assert.equal(pup.score,
+    pup.breedValue + pup.background.value + pup.modifiers.reduce((s, m) => s + m.value, 0) + friendTotal(pup.friend));
+  for (let i = 0; i < 300; i++) {
+    assert.equal(Boolean(rollPuppy(`kid-${i}`, "2026-09-19", parents).friend), isFriendDay(`kid-${i}`, "2026-09-19"));
   }
 });

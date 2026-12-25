@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   BACKGROUNDS, BACKGROUND_WEIGHTS, MODIFIERS, NAMES, QUALITY_TIERS,
   FROG, FROG_NAMES, FROG_TRAITS, FROG_TRAIT_COUNT_MAX, FROG_PHOTOS, SEASONAL_TRAITS, SEASONAL_BACKGROUNDS,
+  FRIEND_SPECIES, FRIEND_NAMES, FRIEND_TRAITS, FRIEND_TRAIT_COUNT_MAX,
 } from "../src/content/index.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { decodePhoto } from "../src/draw.js";
@@ -16,7 +17,7 @@ import { BREEDS, RARITIES, RARITY_ORDER } from "../src/breeds.js";
 const spawnable = MODIFIERS.filter((m) => !m.obsolete);
 
 test("every modifier is fully specified", () => {
-  for (const m of [...MODIFIERS, ...SEASONAL_TRAITS, ...FROG_TRAITS]) {
+  for (const m of [...MODIFIERS, ...SEASONAL_TRAITS, ...FROG_TRAITS, ...FRIEND_TRAITS]) {
     assert.ok(m.text?.length, `modifier missing text: ${JSON.stringify(m)}`);
     assert.ok(m.emoji?.length, `missing emoji: ${m.text}`);
     assert.equal(typeof m.value, "number", `non-numeric value: ${m.text}`);
@@ -28,7 +29,7 @@ test("every modifier is fully specified", () => {
 
 test("modifier text is unique", () => {
   const seen = new Set();
-  for (const m of [...MODIFIERS, ...SEASONAL_TRAITS, ...FROG_TRAITS]) {
+  for (const m of [...MODIFIERS, ...SEASONAL_TRAITS, ...FROG_TRAITS, ...FRIEND_TRAITS]) {
     assert.ok(!seen.has(m.text), `duplicate modifier: ${m.text}`);
     seen.add(m.text);
   }
@@ -118,6 +119,43 @@ test("the frog table is its own world", () => {
     assert.ok(!t.group, `${t.text}: frogs don't use groups`);
   }
   assert.ok(FROG_TRAITS.length >= FROG_TRAIT_COUNT_MAX * 3, "too few frog traits to vary");
+});
+
+test("the friend table is its own world too", () => {
+  assert.equal(new Set(FRIEND_NAMES).size, FRIEND_NAMES.length, "duplicate friend name");
+  for (const n of FRIEND_NAMES) assert.match(n, /^[\x20-\x7e]+$/, `the card can only draw ASCII: ${n}`);
+  for (const t of FRIEND_TRAITS) {
+    assert.equal(t.category, "friend", `${t.text} should be in the friend category`);
+    assert.ok(!t.group, `${t.text}: friends don't use groups`);
+    assert.equal(t.effect, null, `${t.text}: friend traits have no effects`);
+  }
+  const spawnable = FRIEND_TRAITS.filter((t) => !t.obsolete);
+  assert.ok(spawnable.length >= FRIEND_TRAIT_COUNT_MAX * 3, "too few friend traits to vary");
+});
+
+test("every friend species has a sprite that can be drawn, plain and shiny", () => {
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  assert.ok(FRIEND_SPECIES.length >= 4, "too few species to vary");
+  assert.equal(new Set(FRIEND_SPECIES.map((s) => s.key)).size, FRIEND_SPECIES.length, "duplicate species key");
+  assert.equal(new Set(FRIEND_SPECIES.map((s) => s.name)).size, FRIEND_SPECIES.length, "duplicate species name");
+  for (const s of FRIEND_SPECIES) {
+    assert.match(s.key, /^[a-z]+$/, `bad species key: ${s.key}`);
+    assert.match(s.name, /^[A-Z][a-z]+$/, `bad species name: ${s.name}`);
+    assert.ok(Number.isInteger(s.value), `${s.key}: non-integer value`);
+    for (const colors of [s.colors, s.shiny]) {
+      assert.deepEqual(Object.keys(colors).sort(), ["a", "b", "c"], `${s.key}: colours are a, b and c`);
+      for (const c of Object.values(colors)) assert.match(c, hex, `${s.key}: bad colour ${c}`);
+    }
+    assert.notDeepEqual(s.shiny, s.colors, `${s.key}: a shiny one has to look different`);
+    // Square-ish and small: the card draws it at a fixed size at the dog's feet.
+    assert.equal(s.sprite.length, 14, `${s.key}: sprites are 14 rows`);
+    for (const row of s.sprite) {
+      assert.equal(row.length, 14, `${s.key}: a row isn't 14 wide: "${row}"`);
+      assert.match(row, /^[.#abcwk]+$/, `${s.key}: unknown pixel in "${row}"`);
+    }
+    // It stands on the ground: the bottom row has something in it.
+    assert.match(s.sprite.at(-1), /[^.]/, `${s.key} is floating`);
+  }
 });
 
 // They're someone else's photos: each one ships with its credit, and nothing ships without.

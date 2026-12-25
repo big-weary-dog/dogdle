@@ -24,6 +24,7 @@ import { recordRoll } from "./progress.js";
 import { dealDog, recordLitter, puppiesOf } from "./litter.js";
 import { putCard, cardMeta, putAlbum } from "./images.js";
 import { log } from "./log.js";
+import { friendLabel, friendTotal } from "../public/friend.js";
 
 const SNOWFLAKE_RE = /^\d{5,24}$/;
 // A smoke test shouldn't leave anything behind that someone has to go and delete.
@@ -78,6 +79,13 @@ function present(dog, imageUrl, origin, player) {
     ...(dog.puppy ? { puppy: {
       parents: dog.puppy.parents.map((p) => ({ name: p.name, breed: p.breed, owner: p.owner,
         kennel: p.kennel ? `${origin}${p.kennel}` : null })),
+    } } : {}),
+    // About one dog in twenty has a FRIEND (content/friends.js): a small creature with a
+    // name and traits of its own. `total` is what it adds to the score, all told.
+    ...(dog.friend ? { friend: {
+      name: dog.friend.name, species: dog.friend.species, shiny: Boolean(dog.friend.shiny),
+      label: friendLabel(dog.friend), value: dog.friend.value, total: friendTotal(dog.friend),
+      traits: dog.friend.traits.map((t) => ({ text: t.text, emoji: t.emoji, value: t.value })),
     } } : {}),
     rarity: dog.rarityLabel,
     rarityColor: dog.rarityColor,
@@ -237,6 +245,7 @@ export async function kennelPageData(env, player, origin, face = discordFace(pla
       background: { name: d.background.name, emoji: d.background.emoji, value: d.background.value },
       traits: (d.modifiers ?? []).map((m) => ({ text: m.text, emoji: m.emoji, value: m.value })),
       ...(d.puppy ? { puppy: { parents: d.puppy.parents.map((p) => ({ name: p.name, owner: p.owner, kennel: p.kennel })) } } : {}),
+      ...(d.friend ? { friend: { label: friendLabel(d.friend), total: friendTotal(d.friend) } } : {}),
       image: face.card(origin, d.date),
     })),
     // Puppies this kennel's dogs have had with other players' dogs (src/litter.js).
@@ -307,7 +316,7 @@ export async function handleBot(request, url, env) {
       await env.STORE.put(rollKey(player, date), JSON.stringify(dog), {
         ...expiry,
         metadata: { date, score: dog.score, breed: dog.breed, name: dog.name, test: dog.test,
-          ...(dog.puppy ? { puppy: true } : {}) },
+          ...(dog.puppy ? { puppy: true } : {}), ...(dog.friend ? { friend: true } : {}) },
       });
       // The website board's progress number (src/progress.js). A test roll adds nothing.
       await recordRoll(env, player, dog);

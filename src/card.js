@@ -12,6 +12,7 @@ import { RasterSurface } from "./raster.js";
 import { paintWorld, createLayers } from "../public/effects.js";
 import { GIFEncoder, quantize, applyPalette } from "../public/vendor/gifenc.js";
 import { FROG } from "./content/index.js";
+import { drawFriend, friendSize, friendLabel, friendTotal, friendBob } from "../public/friend.js";
 import {
   drawText, drawEmoji, fillRect, blitSurface, hexToRgb, textWidth, fitText, wrapText,
   drawPhotoEllipse, decodePhoto, drawHero, drawShadow,
@@ -30,6 +31,8 @@ const ROW = [26, 31, 41];
 const MUTED = [152, 161, 179];
 const WHITE = [243, 244, 246];
 const PUPPY = [249, 168, 212];
+const FRIEND_ROW = [37, 31, 58];
+const FRIEND_TEXT = [221, 214, 254];
 const GREEN = [74, 222, 128];
 const RED = [248, 113, 113];
 
@@ -59,6 +62,77 @@ function drawFrog(scene, photo, dog, sceneW, h, t) {
   drawHero(scene, FROG.emoji, sceneW / 2, h * 0.5 - lift, size);
 }
 
+// A FRIEND stands at the dog's feet, bottom left, where the photo's ellipse has curved
+// away (content/friends.js). Drawn after the dog and before the front effects, so rain
+// falls on both of them.
+const buddyAt = (friend, sceneW, h) => {
+  const px = Math.max(2, Math.round(sceneW / 75));
+  const { cols, rows } = friendSize(friend);
+  return { px, x: Math.round(sceneW * 0.05), ground: Math.round(h * 0.955), w: cols * px, h: rows * px };
+};
+
+function drawBuddy(scene, ctx, friend, sceneW, h, t = 0) {
+  if (!friend) return;
+  const at = buddyAt(friend, sceneW, h);
+  drawShadow(scene, at.x + at.w / 2, at.ground, at.w * 0.42, at.px * 1.2, 0.4);
+  drawFriend(ctx, friend, at.x, at.ground - at.h - friendBob(t) * at.px, at.px);
+}
+
+// Beside it, its status box, the way a virtual pet has one: its name and what it's worth,
+// then a line for each trait it brought. The sidebar is full of the dog, so this is where
+// a friend's own numbers live; its sidebar row is their total. Drawn over the front
+// effects, which would otherwise fog the text.
+const STATS_LINE = 13;
+const STATS_PAD = 6;
+const STATS_ICON = 11;
+const statsBox = (friend, sceneW, h) => {
+  const at = buddyAt(friend, sceneW, h);
+  const x = at.x + at.w + 7;
+  const height = (1 + friend.traits.length) * STATS_LINE + STATS_PAD * 2 - 2;
+  return { x, y: at.ground + 4 - height, w: sceneW - x - 6, h: height };
+};
+// Room for one line of a friend trait, which is what content/friends.js writes to. The
+// box starts where the sprite ends, and every sprite is 14 wide (the content tests say so).
+const ANY_FRIEND = { sprite: [".".repeat(14)], traits: [] };
+export const friendTraitRoom = (value, sceneW = CARD.sceneWidth) =>
+  statsBox(ANY_FRIEND, sceneW, CARD.height).w - STATS_PAD * 2 - STATS_ICON - 5 - textWidth("sm", signed(value)) - 5;
+
+function drawBuddyStats(scene, ctx, friend, sceneW, h) {
+  if (!friend) return;
+  const box = statsBox(friend, sceneW, h);
+  ctx.fillStyle = "rgba(76, 61, 125, 0.95)";
+  ctx.fillRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
+  ctx.fillStyle = "rgba(13, 15, 22, 0.94)";
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  const left = box.x + STATS_PAD, right = box.x + box.w - STATS_PAD;
+  const line = (n, icon, text, value, color) => {
+    const baseline = box.y + STATS_PAD + 9 + n * STATS_LINE;
+    const valueText = signed(value);
+    const valueW = textWidth("sm", valueText);
+    if (icon) drawEmoji(scene, icon, left, baseline - 9.5, STATS_ICON);
+    const textX = icon ? left + STATS_ICON + 5 : left;
+    drawText(scene, "sm", text, textX, baseline, color, right - valueW - 5 - textX);
+    drawText(scene, "sm", valueText, right - valueW, baseline, value > 0 ? GREEN : value < 0 ? RED : MUTED);
+  };
+  line(0, null, friendLabel(friend), friend.value, FRIEND_TEXT);
+  friend.traits.forEach((t, i) => line(i + 1, t.emoji, t.text, t.value, WHITE));
+}
+
+// One row per scoring thing, so the rows visibly add up to the number above them. The
+// breed only earns a row once it's worth something -- a common breed scores nothing and
+// a row of zero would be noise on every second card. A friend is one row, worth everything
+// it adds; its status box in the scene has the breakdown.
+export function cardRows(dog) {
+  return [
+    ...(dog.frog ? [{ emoji: FROG.emoji, text: FROG.row, value: dog.breedValue }]
+      : dog.breedValue ? [{ emoji: "🧬", text: dog.breed, value: dog.breedValue }] : []),
+    { emoji: dog.background.emoji, text: dog.background.name, value: dog.background.value },
+    ...dog.modifiers.map((m) => ({ emoji: m.emoji, text: m.text, value: m.value })),
+    ...(dog.friend ? [{ friend: dog.friend, text: `Friend: ${friendLabel(dog.friend)}`, value: friendTotal(dog.friend) }] : []),
+  ];
+}
+
 export function paintSidebar(surface, dog, x, width, height) {
   fillRect(surface, x, 0, width, height, PANEL);
 
@@ -80,17 +154,9 @@ export function paintSidebar(surface, dog, x, width, height) {
 
   fillRect(surface, left, 72, inner, 1, [38, 43, 54]);
 
-  // One row per scoring thing, so the rows visibly add up to the number above them. The
-  // breed only earns a row once it's worth something -- a common breed scores nothing and
-  // a row of zero would be noise on every second card.
-  const rows = [
-    ...(dog.frog ? [{ emoji: FROG.emoji, text: FROG.row, value: dog.breedValue }]
-      : dog.breedValue ? [{ emoji: "🧬", text: dog.breed, value: dog.breedValue }] : []),
-    { emoji: dog.background.emoji, text: dog.background.name, value: dog.background.value },
-    ...dog.modifiers.map((m) => ({ emoji: m.emoji, text: m.text, value: m.value })),
-  ];
-
+  const rows = cardRows(dog);
   const { rowH, lines } = layoutRows(rows, width, height);
+  const ctx = surface.getContext();
   const emojiSize = Math.min(16, rowH - 6);
 
   let y = ROWS_TOP;
@@ -98,16 +164,24 @@ export function paintSidebar(surface, dog, x, width, height) {
     const extra = (lines[i].length - 1) * LINE_H;
     if (y + rowH + extra > height) return;
     const boxH = rowH - 3 + extra;
-    fillRect(surface, left, y, inner, boxH, ROW);
+    fillRect(surface, left, y, inner, boxH, row.friend ? FRIEND_ROW : ROW);
 
     const valueText = signed(row.value);
     const valueW = textWidth("sm", valueText);
     const color = row.value > 0 ? GREEN : row.value < 0 ? RED : MUTED;
     const baseline = y + boxH / 2 + 2.5;
 
-    drawEmoji(surface, row.emoji, left + 4, y + (boxH - emojiSize) / 2, emojiSize);
+    if (row.friend) {
+      // The friend's own row wears the friend, at a whole number of pixels per pixel.
+      const { cols, rows: tall } = friendSize(row.friend);
+      const px = Math.max(1, Math.floor(emojiSize / Math.max(cols, tall)));
+      drawFriend(ctx, row.friend, Math.round(left + 4 + (emojiSize - cols * px) / 2),
+        Math.round(y + (boxH - tall * px) / 2), px);
+    } else {
+      drawEmoji(surface, row.emoji, left + 4, y + (boxH - emojiSize) / 2, emojiSize);
+    }
     lines[i].forEach((line, n) => {
-      drawText(surface, "sm", line, left + emojiSize + 9, baseline - extra / 2 + n * LINE_H, WHITE);
+      drawText(surface, "sm", line, left + emojiSize + 9, baseline - extra / 2 + n * LINE_H, row.friend ? FRIEND_TEXT : WHITE);
     });
     drawText(surface, "sm", valueText, left + inner - valueW - 5, baseline, color);
     y += rowH + extra;
@@ -174,9 +248,11 @@ export function composeCard(dog, opts = {}) {
     for (const l of back) l.draw(ctx, sceneW, h, 120, f * 120);
   }
   drawDog(scene, photo, dog, sceneW, h);
+  drawBuddy(scene, ctx, dog.friend, sceneW, h);
   for (let f = 0; f < (opts.settle ?? 6); f++) {
     for (const l of front) l.draw(ctx, sceneW, h, 120, f * 120);
   }
+  drawBuddyStats(scene, ctx, dog.friend, sceneW, h);
 
   blitSurface(card, scene, 0, 0);
   paintSidebar(card, dog, sceneW, w - sceneW, h);
@@ -215,7 +291,9 @@ export function renderCardGif(dog, opts = {}) {
     // Back effects sit behind the dog, front effects pass in front of it.
     for (const layer of back) layer.draw(ctx, sceneW, h, delay, t);
     drawDog(scene, photo, dog, sceneW, h, t);
+    drawBuddy(scene, ctx, dog.friend, sceneW, h, t);
     for (const layer of front) layer.draw(ctx, sceneW, h, delay, t);
+    drawBuddyStats(scene, ctx, dog.friend, sceneW, h);
     t += delay;
 
     blitSurface(card, scene, 0, 0);

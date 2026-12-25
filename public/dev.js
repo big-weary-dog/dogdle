@@ -1,6 +1,7 @@
 // Playtest harness: same rendering path as the real game, minus the once-a-day lock.
 
 import { Scene, subjectStyle } from "/effects.js";
+import { friendRows, paintFriendCanvas } from "/friend.js";
 
 const el = (id) => document.getElementById(id);
 const stage = el("stage");
@@ -41,6 +42,7 @@ function render(dog) {
     stage.classList.add("shaking");
   }
 
+  paintFriendCanvas(el("friend"), dog.friend);
   spinner.classList.toggle("frog", Boolean(dog.frog));
   spinner.style.filter = dog.frog ? subject.filter : "";
   dogPhoto.classList.toggle("frog", Boolean(dog.frog));
@@ -93,11 +95,13 @@ function render(dog) {
       category: `${m.category}${m.effect ? ` · ${m.effect.type}/${m.effect.layer}` : ""}${m.from !== undefined ? ` · 🍼 from ${dog.puppy.parents[m.from].name}` : ""}`,
       value: m.value,
     })),
+    ...friendRows(dog.friend).map((row) => ({ ...row, category: row.brought ? "friend trait" : `friend · ${dog.friend.key}` })),
   ];
 
   for (const row of rows) {
     const li = document.createElement("li");
-    li.className = row.scene ? "scene" : row.value > 0 ? "pos" : row.value < 0 ? "neg" : "";
+    li.className = row.friend ? `friend${row.brought ? " brought" : ""}`
+      : row.scene ? "scene" : row.value > 0 ? "pos" : row.value < 0 ? "neg" : "";
     li.innerHTML = `<div class="mod-label"><span class="mod-cat"></span></div><span class="mod-value"></span>`;
     li.querySelector(".mod-cat").textContent = row.category;
     li.querySelector(".mod-label").append(document.createTextNode(row.label));
@@ -110,14 +114,15 @@ function render(dog) {
   el("result").hidden = false;
 }
 
-async function reroll(seed = crypto.randomUUID(), { frog = false, puppy = false } = {}) {
-  const res = await fetch(`/api/dev-roll?seed=${encodeURIComponent(seed)}${frog ? "&frog=1" : ""}${puppy ? "&puppy=1" : ""}`);
+async function reroll(seed = crypto.randomUUID(), { frog = false, puppy = false, friend = false } = {}) {
+  const res = await fetch(`/api/dev-roll?seed=${encodeURIComponent(seed)}${frog ? "&frog=1" : ""}${puppy ? "&puppy=1" : ""}${friend ? "&friend=1" : ""}`);
   render(await res.json());
 }
 
 el("rerollBtn").onclick = () => reroll();
 el("frogBtn").onclick = () => reroll(undefined, { frog: true });
 el("puppyBtn").onclick = () => reroll(undefined, { puppy: true });
+el("friendBtn").onclick = () => reroll(undefined, { friend: true });
 
 // Cycles quickly so you can eyeball a lot of combinations in a few seconds.
 let spinning = null;

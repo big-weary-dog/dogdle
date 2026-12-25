@@ -116,7 +116,8 @@ function dogCard(d) {
       el("img", { src: d.image, loading: "lazy", decoding: "async", width: 560, height: 320,
         alt: `${d.name} the ${d.breed}: ${d.quality}, ${signed(d.score)}` })),
     el("figcaption", {},
-      el("span", { className: "who", textContent: `${d.qualityEmoji} ${d.puppy ? "🍼 " : ""}${d.name} ${signed(d.score)}` }),
+      el("span", { className: "who", textContent: `${d.qualityEmoji} ${d.puppy ? "🍼 " : ""}${d.friend ? "👾 " : ""}${d.name} ${signed(d.score)}`,
+        ...(d.friend ? { title: `With a friend: ${d.friend.label} (${signed(d.friend.total)})` } : {}) }),
       el("span", { className: "when", textContent: prettyDate(d.date) })));
 }
 

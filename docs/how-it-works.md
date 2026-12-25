@@ -14,12 +14,13 @@ Every dog is four independent rolls, combined:
 | Part | Source | Notes |
 |---|---|---|
 | **Breed** | `src/breeds.js` | ~130 breeds, each mapped to a [Dog CEO](https://dog.ceo/dog-api/) slug so a real photo exists. Rarity follows real-world prevalence — Labradors are common, Otterhounds are legendary. Scores 0 / +1 / +2 / +4 / +6 by rarity, with one exception below. |
-| **Background** | `src/content/backgrounds.js` | 176 scenes with their own rarity weights, deliberately flatter than the breed table so a boring scene only turns up ~30% of the time. |
+| **Background** | `src/content/backgrounds.js` | 184 scenes with their own rarity weights, deliberately flatter than the breed table so a boring scene only turns up ~30% of the time. |
 | **Name** | `src/content/names.js` | Flat pick from 3,088: 232 hand-picked, plus 2,856 real names off Seattle's dog licences (`dog-names.js`). |
-| **Traits** | `src/content/traits/` | 732 of them; 4–8 per dog, averaging 6, drawn without replacement. 195 belong to a **group** — see below. |
+| **Traits** | `src/content/traits/` | 745 of them; 4–8 per dog, averaging 6, drawn without replacement. 202 belong to a **group** — see below. |
 
-**Score** = the breed's value + the background's value + every trait's value. The content
-is balanced so the average dog scores **0** — see [Balance](#balance).
+**Score** = the breed's value + the background's value + every trait's value, plus its
+[friend](#friends), if it has one. The content is balanced so the average dog scores **0**
+— see [Balance](#balance).
 
 The roll is deterministic: `hash(playerId + date)` seeds a PRNG, so the same player on the
 same day always produces the same dog. That is what lets a share link re-create a dog
@@ -70,6 +71,46 @@ pulls openly licensed frogs from Commons onto a scratch branch, `frog-candidates
 `candidates.json` of credits. Copy the good ones into `public/frogs/` (640px wide, landscape,
 under 200KB), add them to `FROG_PHOTOS` with their credit, then run it again with
 `clean=true` to delete the branch. New photos only reach future frogs.
+
+### Friends
+
+About one dog in twenty (`FRIEND_CHANCE`) turns up with a **FRIEND**: a small, stupid
+creature that stands at its feet. Dogdle Friends (TM) are a trait with a body. A friend has
+a species (8 of them in `src/content/friends.js`: Glorp, Eggling, Legfish, Pebbl and so on),
+a name of its own from 26 (Blorbo, Tiny Dave, Unit 7), and 1–3 traits from its own table of
+24 ("Pays rent", "Poops on the screen"). One friend in sixteen is **shiny**: a different
+colour, worth nothing extra, which is the point of them.
+
+A friend scores like a trait: the species is worth −2 to +2, and each trait it brought is
+worth its own value. All of it is added to the dog's score. It is stored on the roll as
+`dog.friend` (name, species, value, traits, and the sprite and colours it was dealt with),
+apart from `dog.modifiers`, so it never mixes with the dog's own traits: a puppy doesn't
+inherit a parent's friend, and friends aren't part of the kennel collection or the progress
+number.
+
+Each species is a 14×14 pixel sprite written as rows of characters. `public/friend.js`
+draws it for both renderers, one filled square per character. On the page it is a small
+canvas over the stage, scaled up with `image-rendering: pixelated`, with a row for itself
+and one for each of its traits under the dog's. On the card it stands bottom left, where the
+photo's ellipse has curved away, with a status box beside it listing what it is worth and
+what it brought; the sidebar is full of the dog, so there the friend is one row worth its
+total. It bobs one sprite pixel at a time, like a virtual pet. `npm run friends` draws every
+species, plain and shiny, to look at.
+
+Three things keep friends from disturbing anything else:
+
+- **The friend check has its own hash** (`friend:player:date`), like frogs and puppies.
+  Adding friends re-dealt no dog: the only golden change was two new friend seeds, and a
+  test checks a dog with a friend is the same dog without one, plus the friend.
+- **A friend is worth 0 on average, exactly.** Species values sum to zero and so do the
+  friend traits, and both are picked evenly, so friends can't tilt the average dog. The
+  tests hold both sums at zero: add a +2, add a −2.
+- **Friend traits are short.** Each has to fit one line of the card's status box; the tests
+  measure every one. They have no effects.
+
+A frog has no friends. A puppy can have one, on the same days a dog would.
+`rollDailyDog(player, date, { friend: true })` forces one: `/dev` has a 👾 button, and
+`npm run card -- alice --friend` renders the card.
 
 ### Holiday seasons
 
@@ -182,9 +223,9 @@ smells of one thing. A trait carrying a `group` blocks every other trait in that
 { text: "Starved", emoji: "🍽️", value: -5, category: "condition", group: "build", ... },
 ```
 
-Twenty-seven groups, 195 traits: `build` (16), `job` (15), `voice` (13), `fame` (12),
-`pedigree` (12), `loyalty` (9), `smell` (9), `mind` (8), `money` (8), `coat` (7), `nose` (7),
-`tail` (7), `age` (6), `fetch` (6), `homes` (6), `speed` (6), `training` (6), `camera` (5),
+Twenty-seven groups, 202 traits: `job` (17), `build` (16), `fame` (14), `voice` (13),
+`pedigree` (12), `loyalty` (9), `money` (9), `smell` (9), `homes` (8), `mind` (8), `coat` (7),
+`nose` (7), `tail` (7), `age` (6), `fetch` (6), `speed` (6), `training` (6), `camera` (5),
 `diet` (5), `sleep` (5), `weather` (5), `bath` (4), `car` (4), `doorbell` (4), `leash` (4),
 `cats` (3), `omen` (3). A blocked trait is dropped rather than retried, so the dog still gets
 its full four to eight — the pool is 691 deep and six are drawn.
@@ -606,6 +647,7 @@ npm install
 npm run dev      # wrangler dev, with local KV
 npm test         # the whole suite: generator, content tables, renderer and bot API
 npm run balance  # where the average dog sits, and what to nudge if it drifted
+npm run friends  # every FRIEND species, plain and shiny, as friends.png
 npm run deploy   # or just push — CI deploys on every push to the branch
 ```
 

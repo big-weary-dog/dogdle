@@ -93,6 +93,25 @@ header h1 {
   animation: pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
+/* A dog's FRIEND (src/content/friends.js): a pixel sprite at its feet, above the photo
+   and under the front effects. The canvas is one pixel per sprite pixel, scaled up here.
+   It bobs like a virtual pet: up one sprite pixel, down one, nothing in between. */
+#friend {
+  position: absolute;
+  left: 5%;
+  bottom: 17%;
+  width: 17%;
+  z-index: 1;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.5));
+  animation: friend-bob 720ms steps(1) infinite;
+}
+
+@keyframes friend-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7.14%); }
+}
+
 /* Trait emoji sit in a fixed rail rather than orbiting: random placement read as
    scattered clip art. */
 .badges {
@@ -349,6 +368,9 @@ header h1 {
 .modifiers li.pos { border-left-color: #4ade80; }
 .modifiers li.neg { border-left-color: #f87171; }
 .modifiers li.scene { border-left-color: #818cf8; }
+/* A friend's rows: itself, then what it brought. */
+.modifiers li.friend { border-left-color: #c4b5fd; background: #17142a; }
+.modifiers li.friend.brought { margin-left: 14px; }
 
 .mod-label { line-height: 1.35; }
 
@@ -435,7 +457,7 @@ footer a { color: #7dd3fc; }
 
 @media (prefers-reduced-motion: reduce) {
   .stage.shaking { animation: none; }
-  #dogPhoto, #dogPhoto.frog, .modifiers li, .spinner.frog { animation: none; }
+  #dogPhoto, #dogPhoto.frog, .modifiers li, .spinner.frog, #friend { animation: none; }
 }
 
 /* ---------- accounts ---------- */

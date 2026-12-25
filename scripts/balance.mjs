@@ -64,6 +64,11 @@ const frogMean = frogs.reduce((s, d) => s + d.score, 0) / (frogs.length || 1);
 const everyone = rolled.reduce((s, d) => s + d.score, 0) / rolled.length;
 console.log(`\nfrogs        ${frogs.length} of ${rolled.length} (${((100 * frogs.length) / rolled.length).toFixed(1)}%), averaging ${frogMean.toFixed(1)}; with them the average roll is ${everyone.toFixed(2)}`);
 
+// Friends ride on dogs and count in the average above; they're built to add nothing to it.
+const befriended = dogs.filter((d) => d.friend);
+const friendWorth = befriended.reduce((s, d) => s + d.friend.value + d.friend.traits.reduce((a, t) => a + t.value, 0), 0) / (befriended.length || 1);
+console.log(`friends      ${befriended.length} of ${SAMPLE} dogs (${pct(befriended.length)}), each worth ${friendWorth.toFixed(2)} on average (aim 0)`);
+
 const perPoint = avg((d) => d.modifiers.length) / spawn.length;
 const points = Math.round(Math.abs(mean) / perPoint);
 console.log(`one point    moves the average dog ~${perPoint.toFixed(4)}`);

@@ -84,7 +84,7 @@ export const HABIT = [
   { text: "Writing a novel. It was a dark and stormy night.", emoji: "🖋️", value: 1, category: "habit",
     effect: { type: "lightning", layer: "front", params: { color: "#e0e7ff", frequency: 0.01 } } },
   { text: "Drools at bells. Pavlov's, originally.", emoji: "🤤", value: -1, category: "habit", effect: null },
-  { text: "Plays poker with the other dogs. Losing.", emoji: "🃏", value: -3, category: "habit", effect: null },
+  { text: "Plays poker with the other dogs. Losing.", emoji: "🃏", value: -4, category: "habit", effect: null },
   { text: "Listens to his master's voice on the gramophone", emoji: "📯", value: 1, category: "habit", effect: null },
   { text: "Undefeated at Keepy Uppy", emoji: "🏐", value: 2, category: "habit", effect: null },
   { text: "Only enters a room through the window", emoji: "🧟", value: -1, category: "habit", effect: null },
@@ -118,7 +118,7 @@ export const HABIT = [
   // The trait tournament, round 1: picked by a human from ten writers' best.
   { text: "Can swim. Chooses to sink.", emoji: "🏊", value: -1, category: "habit", effect: null },
   { text: "Calls the vet by his first name", emoji: "🩺", value: -1, category: "habit", effect: null },
-  { text: "Sleeps through the smoke alarm", emoji: "🚨", value: -2, category: "habit", effect: null },
+  { text: "Sleeps through the smoke alarm", emoji: "🚨", value: -3, category: "habit", effect: null },
   // The trait tournament, round 2.
   { text: "Sucks in his stomach at the vet", emoji: "🫃", value: 0, category: "habit", effect: null },
   { text: "Digs a hole exactly your length", emoji: "⚰️", value: -3, category: "habit", effect: null },
@@ -143,11 +143,11 @@ export const HABIT = [
   // New doggo ideas: household routines and quiet sabotage.
   { text: "Sits directly on your foot", emoji: "🥾", value: 1, category: "habit", effect: null },
   { text: "Steals warm laundry", emoji: "🧺", value: -1, category: "habit", effect: null },
-  { text: "Buries spoons in the houseplant", emoji: "🌿", value: -2, category: "habit", effect: null },
+  { text: "Buries spoons in the houseplant", emoji: "🌿", value: -3, category: "habit", effect: null },
   { text: "Drinks exclusively from the toilet", emoji: "🚰", value: -2, category: "habit", effect: null },
   { text: "Checks every closet before bed", emoji: "🔦", value: 2, category: "habit", effect: null },
   { text: "Drops the ball two yards short", emoji: "🎾", value: -1, category: "habit", effect: null },
-  { text: "Only drinks your water", emoji: "💧", value: -2, category: "habit", effect: null },
+  { text: "Only drinks your water", emoji: "💧", value: -3, category: "habit", effect: null },
   { text: "Hoards bottle caps under the rug", emoji: "🪙", value: -1, category: "habit", effect: null },
   { text: "Knocks before entering. Politely.", emoji: "🚪", value: 4, category: "habit", effect: null },
   { text: "Tucks himself in with a blanket", emoji: "🛏️", value: 3, category: "habit", group: "sleep", effect: null },

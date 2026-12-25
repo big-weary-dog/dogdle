@@ -25,4 +25,7 @@ export const SEEDS = [
   // Frog days, so the intruders are pinned too.
   ["golden-mudskipper", "2026-06-15"],
   ["golden-toad", "2026-05-05"],
+  // Friend days (content/friends.js): a dog, and the small creature next to it.
+  ["golden-tapir", "2026-08-08"],
+  ["golden-yak", "2026-10-10"],
 ];

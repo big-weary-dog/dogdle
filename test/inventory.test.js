@@ -15,6 +15,8 @@ import {
   NAMES, BACKGROUNDS, BACKGROUND_WEIGHTS, MODIFIERS,
   MODIFIER_COUNT_MIN, MODIFIER_COUNT_MAX, QUALITY_TIERS,
   FROG, FROG_CHANCE, FROG_NAMES, FROG_TRAITS, FROG_TRAIT_COUNT_MIN, FROG_TRAIT_COUNT_MAX, SEASONS,
+  FRIEND_CHANCE, FRIEND_SHINY_CHANCE, FRIEND_SPECIES, FRIEND_NAMES, FRIEND_TRAITS,
+  FRIEND_TRAIT_COUNT_MIN, FRIEND_TRAIT_COUNT_MAX,
 } from "../src/content/index.js";
 
 const was = JSON.parse(readFileSync(new URL("./content-inventory.json", import.meta.url)));
@@ -43,6 +45,16 @@ test("every frog survived, and so did the odds of one", () => {
   assert.deepEqual(
     { ...FROG, chance: FROG_CHANCE, traitCount: { min: FROG_TRAIT_COUNT_MIN, max: FROG_TRAIT_COUNT_MAX } },
     was.frog
+  );
+});
+
+test("every friend survived, and so did the odds of one", () => {
+  assert.deepEqual([...FRIEND_SPECIES].sort(by("key")), was.friendSpecies);
+  assert.deepEqual([...FRIEND_NAMES].sort(), was.friendNames);
+  assert.deepEqual([...FRIEND_TRAITS].sort(by("text")), was.friendTraits);
+  assert.deepEqual(
+    { chance: FRIEND_CHANCE, shinyChance: FRIEND_SHINY_CHANCE, traitCount: { min: FRIEND_TRAIT_COUNT_MIN, max: FRIEND_TRAIT_COUNT_MAX } },
+    was.friend
   );
 });
 

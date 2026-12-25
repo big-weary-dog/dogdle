@@ -5,6 +5,8 @@ import { BREEDS, RARITIES, RARITY_ORDER, breedsByRarity, breedValue } from "./br
 import {
   NAMES, BACKGROUNDS, BACKGROUND_WEIGHTS, MODIFIERS, MODIFIER_COUNT_MIN, MODIFIER_COUNT_MAX, QUALITY_TIERS,
   FROG, FROG_CHANCE, FROG_NAMES, FROG_TRAITS, FROG_TRAIT_COUNT_MIN, FROG_TRAIT_COUNT_MAX, seasonsOn,
+  FRIEND_CHANCE, FRIEND_SHINY_CHANCE, FRIEND_SPECIES, FRIEND_NAMES, FRIEND_TRAITS,
+  FRIEND_TRAIT_COUNT_MIN, FRIEND_TRAIT_COUNT_MAX,
 } from "./content/index.js";
 
 function mulberry32(seed) {
@@ -165,10 +167,46 @@ export function isFrogDay(playerId, dateStr) {
   return mulberry32(hashString(`frog:${playerId}:${dateStr}`))() < FROG_CHANCE;
 }
 
-// `frog` overrides the day's own answer, for /dev and the preview scripts.
-export function rollDailyDog(playerId, dateStr = today(), { frog = isFrogDay(playerId, dateStr) } = {}) {
+// ---------- friends ----------
+//
+// About one dog in twenty has a FRIEND (content/friends.js). Its own hash once more, so
+// friends arriving re-dealt no dog: a day with a friend is the dog it always was, plus
+// one. A frog has no friends.
+const friendRng = (playerId, dateStr) => mulberry32(hashString(`friend:${playerId}:${dateStr}`));
+const SPAWNABLE_FRIEND_TRAITS = FRIEND_TRAITS.filter((t) => !t.obsolete);
+
+export function isFriendDay(playerId, dateStr) {
+  return !isFrogDay(playerId, dateStr) && friendRng(playerId, dateStr)() < FRIEND_CHANCE;
+}
+
+// The friend carries its sprite and colours, the way a dog carries its background: what
+// was dealt is what's drawn, whatever the species table says later.
+function rollFriend(playerId, dateStr) {
+  const rng = friendRng(playerId, dateStr);
+  rng(); // the draw isFriendDay made
+  const species = pick(rng, FRIEND_SPECIES);
+  const name = pick(rng, FRIEND_NAMES);
+  const shiny = rng() < FRIEND_SHINY_CHANCE;
+  const count = pickCount(rng, FRIEND_TRAIT_COUNT_MIN, FRIEND_TRAIT_COUNT_MAX);
+  return {
+    name,
+    species: species.name,
+    key: species.key,
+    ...(shiny ? { shiny: true } : {}),
+    value: species.value,
+    colors: shiny ? species.shiny : species.colors,
+    sprite: species.sprite,
+    traits: sampleDistinct(rng, SPAWNABLE_FRIEND_TRAITS, count)
+      .map((t) => ({ text: t.text, emoji: t.emoji, value: t.value })),
+  };
+}
+
+// `frog` and `friend` override the day's own answers, for /dev and the preview scripts.
+export function rollDailyDog(playerId, dateStr = today(), opts = {}) {
+  const { frog = isFrogDay(playerId, dateStr) } = opts;
   const rng = mulberry32(hashString(`${playerId}:${dateStr}`));
   if (frog) return rollFrog(rng, dateStr);
+  const { friend = isFriendDay(playerId, dateStr) } = opts;
 
   const breedRarity = pickRarity(rng, BREED_WEIGHTS);
   const pool = breedsByRarity(breedRarity);
@@ -190,7 +228,7 @@ export function rollDailyDog(playerId, dateStr = today(), { frog = isFrogDay(pla
     rarityColor: rarity.color,
     rarityGlow: rarity.glow,
     breedValue: breedValue(breed),
-  }, background, modifiers);
+  }, background, modifiers, friend ? rollFriend(playerId, dateStr) : null);
 }
 
 // ---------- puppies ----------
@@ -217,7 +255,7 @@ const breedOf = (dog) => BREEDS.find((b) => b.slug === dog.breedSlug && b.name =
 
 // `parents` is two { dog, owner, kennel }: the stored dogs, and how to show whose they
 // were (a board name, and a public kennel path or null -- never a private id).
-export function rollPuppy(playerId, dateStr, parents) {
+export function rollPuppy(playerId, dateStr, parents, { friend = isFriendDay(playerId, dateStr) } = {}) {
   const rng = mulberry32(hashString(`litter:${playerId}:${dateStr}`));
   const [a, b] = parents.map((p) => breedOf(p.dog));
   const breed = a.name !== b.name && rng() < MUTT_CHANCE ? MUTT : pick(rng, [a, b]);
@@ -261,7 +299,7 @@ export function rollPuppy(playerId, dateStr, parents) {
     rarityColor: rarity.color,
     rarityGlow: rarity.glow,
     breedValue: breedValue(breed),
-  }, background, modifiers);
+  }, background, modifiers, friend ? rollFriend(playerId, dateStr) : null);
   chosen.forEach((c, i) => { if (c.from !== null) dog.modifiers[i].from = c.from; });
   dog.puppy = {
     parents: parents.map(({ dog: p, owner, kennel }) => ({
@@ -291,9 +329,11 @@ function rollFrog(rng, dateStr) {
   }, background, traits);
 }
 
-function dealt(dateStr, animal, background, modifiers) {
+function dealt(dateStr, animal, background, modifiers, friend = null) {
+  // A friend scores like a trait would: itself, and each trait it brought along.
+  const friendValue = friend ? friend.value + friend.traits.reduce((sum, t) => sum + t.value, 0) : 0;
   const score =
-    animal.breedValue + background.value + modifiers.reduce((sum, m) => sum + m.value, 0);
+    animal.breedValue + background.value + modifiers.reduce((sum, m) => sum + m.value, 0) + friendValue;
   const quality = qualityFor(score);
 
   return {
@@ -322,6 +362,7 @@ function dealt(dateStr, animal, background, modifiers) {
       ...(m.season ? { season: m.season } : {}),
       effect: m.effect,
     })),
+    ...(friend ? { friend } : {}),
     score,
     qualityLabel: quality.label,
     qualityColor: quality.color,

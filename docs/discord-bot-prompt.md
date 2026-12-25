@@ -109,6 +109,26 @@ trait it inherited carries `from`, the parent's name:
 `kennel` is null when that parent's owner has no public kennel. Worth a 🍼 and a shout
 to the other parent's owner. Board rows for a puppy carry `"puppy": true`.
 
+About one dog in twenty has a **FRIEND**: a small, stupid creature standing at its feet,
+with a name and traits of its own. The payload then carries a `friend` object:
+
+```json
+"friend": {
+  "name": "Tiny Dave", "species": "Shroomp", "shiny": false,
+  "label": "Tiny Dave the Shroomp", "value": -1, "total": -5,
+  "traits": [
+    { "text": "Poops on the screen", "emoji": "💩", "value": -3 },
+    { "text": "Not on the lease", "emoji": "📝", "value": -1 }
+  ]
+}
+```
+
+`value` is the species' own worth and `total` is everything the friend adds, both already
+in `score`; the friend's traits are not in the dog's `traits`. The card draws the friend
+and its numbers, so nothing breaks if you ignore it, but a friend is worth a 👾 and its
+`label`, and a `shiny` one (one friend in sixteen) is worth more noise than that. Board
+rows for a dog with a friend carry `"friend": true`.
+
 ### `GET /api/bot/dog?discordId=…&date=…`
 
 The same payload **without dealing a dog**. Returns `{ "pending": true, "date": "…" }` if

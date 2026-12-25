@@ -57,6 +57,14 @@ one brand-new trait of its own. Its place and name are its own too. The result n
 both parents and their owners, with links to their kennels, and marks each inherited trait
 with the parent it came from. The puppy also turns up in both parents' kennels.
 
+### 👾 Dogdle Friends (TM)
+
+About one dog in twenty turns up with a **FRIEND**: a small pixel creature of no known
+species (a Glorp, an Eggling, a Legfish) that stands at its feet and bobs. It has its own
+name and one to three traits of its own (*Pays rent*, *Poops on the screen*), and all of
+it counts toward the dog's score, for better or worse. One friend in sixteen is shiny.
+That's worth nothing.
+
 Breed rarity is kept small on purpose. A Legendary breed is a nice start, not a win: six
 traits easily outweigh six points, so a Common pug can be a Platonic Ideal and a Legendary
 Dhole can be a disaster.

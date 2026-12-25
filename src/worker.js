@@ -88,7 +88,8 @@ async function route(request, url, env) {
     dog.player = name;
 
     await env.STORE.put(rollKey(player, date), JSON.stringify(dog), {
-      metadata: { date, score: dog.score, breed: dog.breed, name: dog.name, ...(dog.puppy ? { puppy: true } : {}) },
+      metadata: { date, score: dog.score, breed: dog.breed, name: dog.name, ...(dog.puppy ? { puppy: true } : {}),
+        ...(dog.friend ? { friend: true } : {}) },
     });
     // The leaderboard reads entirely from list metadata, so it never fetches values.
     await env.STORE.put(dayKey(date, player), "", { metadata: webRow(boardRow(name, dog), player) });
@@ -157,13 +158,14 @@ async function route(request, url, env) {
   // Unlimited rerolls for playtesting. Everything it can reach is already public in the
   // client bundle, so there's nothing to gate -- it just skips the once-a-day lock.
   // `frog=1` forces a frog, which otherwise turns up once in forty; `puppy=1` a puppy of
-  // two made-up parents, which otherwise needs yesterday's board.
+  // two made-up parents, which otherwise needs yesterday's board; `friend=1` a FRIEND.
   if (url.pathname === "/api/dev-roll") {
     const seed = url.searchParams.get("seed") || crypto.randomUUID();
-    const force = url.searchParams.get("frog") ? { frog: true } : {};
+    const befriend = url.searchParams.get("friend") ? { friend: true } : {};
+    const force = { ...(url.searchParams.get("frog") ? { frog: true } : {}), ...befriend };
     const dog = url.searchParams.get("puppy")
       ? rollPuppy(`dev-${seed}`, today(), ["ma", "pa"].map((who) => ({
-        dog: rollDailyDog(`dev-${seed}-${who}`, today(), { frog: false }), owner: who, kennel: null })))
+        dog: rollDailyDog(`dev-${seed}-${who}`, today(), { frog: false }), owner: who, kennel: null })), befriend)
       : rollDailyDog(`dev-${seed}`, today(), force);
     dog.photo = await photoFor(dog);
     dog.devSeed = seed;

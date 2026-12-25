@@ -1,5 +1,6 @@
 import { Scene, subjectStyle } from "/effects.js";
 import { accountGate, ensureIdentified, username } from "/account.js";
+import { FRIEND_EMOJI, friendLabel, friendRows, paintFriendCanvas } from "/friend.js";
 
 const PLAYER_KEY = "dogdle-player-id";
 const NAME_KEY = "dogdle-name";
@@ -83,8 +84,8 @@ function fillBoard(rows, mode) {
     const what = document.createElement("span");
     what.className = "what";
     what.textContent = mode === "today"
-      ? `${row.emoji || ""} ${row.puppy ? "🍼 " : ""}${row.dog} the ${row.breed}`
-      : `${row.puppy ? "🍼 " : ""}${row.name} the ${row.breed}`;
+      ? `${row.emoji || ""} ${row.puppy ? "🍼 " : ""}${row.friend ? `${FRIEND_EMOJI} ` : ""}${row.dog} the ${row.breed}`
+      : `${row.puppy ? "🍼 " : ""}${row.friend ? `${FRIEND_EMOJI} ` : ""}${row.name} the ${row.breed}`;
 
     const pts = document.createElement("span");
     pts.className = "pts";
@@ -213,11 +214,13 @@ function renderResult(dog) {
     { label: `${dog.background.emoji} ${dog.background.name}`, value: dog.background.value, scene: true },
     ...dog.modifiers.map((m) => ({ label: `${m.emoji} ${m.text}`, value: m.value,
       from: dog.puppy?.parents[m.from]?.name })),
+    ...friendRows(dog.friend),
   ];
 
   rows.forEach((row, i) => {
     const li = document.createElement("li");
-    li.className = row.scene ? "scene" : row.value > 0 ? "pos" : row.value < 0 ? "neg" : "";
+    li.className = row.friend ? `friend${row.brought ? " brought" : ""}`
+      : row.scene ? "scene" : row.value > 0 ? "pos" : row.value < 0 ? "neg" : "";
     li.style.animationDelay = `${i * 70}ms`;
 
     const label = document.createElement("div");
@@ -256,6 +259,10 @@ function renderResult(dog) {
       ...(dog.puppy ? [`🍼 Puppy of ${dog.puppy.parents.map((p) => p.owner ? `${p.name} (${p.owner})` : p.name).join(" × ")}`] : []),
       `${dog.background.emoji} ${dog.background.name} (${signed(dog.background.value)})`,
       ...dog.modifiers.map((m) => `${m.emoji} ${m.text} (${signed(m.value)})`),
+      ...(dog.friend ? [
+        `${FRIEND_EMOJI} Friend: ${friendLabel(dog.friend)} (${signed(dog.friend.value)})`,
+        ...dog.friend.traits.map((t) => `   ${t.emoji} ${t.text} (${signed(t.value)})`),
+      ] : []),
       `Score: ${signed(dog.score)} — ${dog.qualityLabel}`,
       imageUrl,
       `Try yourself: <${location.origin}>`,
@@ -311,6 +318,19 @@ function drawCardFrame(ctx, w, h, dog) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("🐸", (rect.left + rect.width / 2 - stageRect.left) * scale, (rect.top + rect.height / 2 - stageRect.top) * scale);
+    ctx.restore();
+  }
+
+  // The friend, where the page shows it, bob and all. Pixels stay square.
+  const friend = el("friend");
+  if (dog.friend && !friend.hidden) {
+    const rect = friend.getBoundingClientRect();
+    const stageRect = stageEl.getBoundingClientRect();
+    const scale = w / stageRect.width;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(friend, (rect.left - stageRect.left) * scale, (rect.top - stageRect.top) * scale,
+      rect.width * scale, rect.height * scale);
     ctx.restore();
   }
 
@@ -417,6 +437,7 @@ function showDog(dog, { animate }) {
     } else {
       glyph();
     }
+    paintFriendCanvas(el("friend"), dog.friend);
     renderResult(dog);
     pullBtn.disabled = true;
     pullBtn.textContent = "Come back tomorrow";

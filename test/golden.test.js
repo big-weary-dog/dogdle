@@ -43,6 +43,8 @@ test("fixed seeds still produce the exact same dogs", () => {
     assert.equal(dog.breedValue, was.breedValue, `${player}: breed value`);
     assert.equal(dog.background.key, was.background, `${player}: background`);
     assert.deepEqual(dog.modifiers.map((m) => m.text), was.traits, `${player}: traits`);
+    assert.equal(dog.friend && `${dog.friend.shiny ? "shiny " : ""}${dog.friend.name} the ${dog.friend.key}`, was.friend, `${player}: friend`);
+    assert.deepEqual(dog.friend?.traits.map((t) => t.text), was.friendTraits, `${player}: friend's traits`);
     assert.equal(dog.score, was.score, `${player}: score`);
     assert.equal(dog.qualityLabel, was.quality, `${player}: tier`);
   });

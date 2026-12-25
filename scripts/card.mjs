@@ -6,6 +6,7 @@
 //   node scripts/card.mjs                           three sample players -> card-*.gif
 //   node scripts/card.mjs alice,bob 2026-09-22      those players on that day
 //   node scripts/card.mjs alice --frog              whatever alice was, as a frog
+//   node scripts/card.mjs alice --friend            whatever alice was, with a FRIEND
 //
 // The output is an animated GIF; open it with the Read tool to see the first frame.
 
@@ -15,8 +16,8 @@ import { rollDailyDog, today } from "../src/roll.js";
 import { frogPhoto } from "../src/photo.js";
 
 const args = process.argv.slice(2);
-const frog = args.includes("--frog") ? { frog: true } : {};
-const [playerArg = "sample-1,sample-2,sample-3", date = today()] = args.filter((a) => a !== "--frog");
+const frog = { ...(args.includes("--frog") ? { frog: true } : {}), ...(args.includes("--friend") ? { friend: true } : {}) };
+const [playerArg = "sample-1,sample-2,sample-3", date = today()] = args.filter((a) => !a.startsWith("--"));
 
 for (const player of playerArg.split(",")) {
   const dog = rollDailyDog(player, date, frog);
@@ -31,5 +32,10 @@ for (const player of playerArg.split(",")) {
   console.log(`${out}: ${dog.name} the ${dog.breed} in ${dog.background.name}${frogPath ? ` (${frogPath})` : ""}`);
   console.log(`  ${dog.qualityEmoji} ${dog.qualityLabel} ${dog.score}  |  ${ms.toFixed(0)} ms, ${(gif.length / 1024).toFixed(0)} KB`);
   for (const t of traits) console.log(`  ${t}`);
+  if (dog.friend) {
+    const f = dog.friend;
+    console.log(`  friend: ${f.shiny ? "shiny " : ""}${f.name} the ${f.species} (${f.value > 0 ? "+" : ""}${f.value})`);
+    for (const t of f.traits) console.log(`    ${t.emoji} ${t.text} (${t.value > 0 ? "+" : ""}${t.value})`);
+  }
 }
 console.log(`\n${CARD.width}x${CARD.height}`);

@@ -2,8 +2,9 @@ node_modules/
 .wrangler/
 .dev.vars
 cards/
-# Previews from npm run sheet / npm run card / npm run kennel
+# Previews from npm run sheet / npm run friends / npm run card / npm run kennel
 /sheet*.png
+/friends*.png
 /card-*.gif
 /kennel-*.gif
 # Scratch git worktrees for parallel agents

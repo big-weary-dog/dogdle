@@ -20,6 +20,8 @@ import {
   NAMES, BACKGROUNDS, BACKGROUND_WEIGHTS, MODIFIERS,
   MODIFIER_COUNT_MIN, MODIFIER_COUNT_MAX, QUALITY_TIERS,
   FROG, FROG_CHANCE, FROG_NAMES, FROG_TRAITS, FROG_TRAIT_COUNT_MIN, FROG_TRAIT_COUNT_MAX, SEASONS,
+  FRIEND_CHANCE, FRIEND_SHINY_CHANCE, FRIEND_SPECIES, FRIEND_NAMES, FRIEND_TRAITS,
+  FRIEND_TRAIT_COUNT_MIN, FRIEND_TRAIT_COUNT_MAX,
 } from "../src/content/index.js";
 import { SEEDS } from "../test/golden-seeds.js";
 
@@ -53,11 +55,16 @@ writeFileSync(
     frog: { ...FROG, chance: FROG_CHANCE, traitCount: { min: FROG_TRAIT_COUNT_MIN, max: FROG_TRAIT_COUNT_MAX } },
     frogNames: [...FROG_NAMES].sort(),
     frogTraits: [...FROG_TRAITS].sort(by("text")),
+    friend: { chance: FRIEND_CHANCE, shinyChance: FRIEND_SHINY_CHANCE, traitCount: { min: FRIEND_TRAIT_COUNT_MIN, max: FRIEND_TRAIT_COUNT_MAX } },
+    friendSpecies: [...FRIEND_SPECIES].sort(by("key")),
+    friendNames: [...FRIEND_NAMES].sort(),
+    friendTraits: [...FRIEND_TRAITS].sort(by("text")),
     seasons: SEASONS.map(seasonal),
   })
 );
 console.log(
   `inventory: ${NAMES.length} names, ${BACKGROUNDS.length} backgrounds, ${MODIFIERS.length} traits, ${FROG_TRAITS.length} frog traits, ` +
+    `${FRIEND_SPECIES.length} friend species (${FRIEND_TRAITS.length} traits), ` +
     `${SEASONS.length} seasons (${SEASONS.reduce((n, s) => n + s.traits.length, 0)} traits, ${SEASONS.reduce((n, s) => n + s.backgrounds.length, 0)} places)`
 );
 
@@ -73,6 +80,8 @@ const dogs = SEEDS.map(([player, date]) => {
     breedValue: dog.breedValue,
     background: dog.background.key,
     traits: dog.modifiers.map((m) => m.text),
+    ...(dog.friend ? { friend: `${dog.friend.shiny ? "shiny " : ""}${dog.friend.name} the ${dog.friend.key}`,
+      friendTraits: dog.friend.traits.map((t) => t.text) } : {}),
     score: dog.score,
     quality: dog.qualityLabel,
   };

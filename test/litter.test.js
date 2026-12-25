@@ -14,6 +14,7 @@ import { dealDog, yesterday, litterKey } from "../src/litter.js";
 import { rollKey, dayKey, boardRow } from "../src/keys.js";
 import { MODIFIERS, MODIFIER_COUNT_MIN, MODIFIER_COUNT_MAX } from "../src/content/index.js";
 import { setLogSink } from "../src/log.js";
+import { friendTotal } from "../public/friend.js";
 
 setLogSink(() => {});
 globalThis.caches ??= { default: { match: async () => null, put: async () => {} } };
@@ -127,7 +128,8 @@ test("a puppy is both parents', a fresh dog besides, and deterministic", () => {
 
     assert.deepEqual(pup.puppy.parents.map((p) => p.name), parents.map((p) => p.dog.name));
     assert.deepEqual(pup.puppy.parents.map((p) => p.kennel), [null, "/kennel/pa-" + i]);
-    assert.equal(pup.score, pup.breedValue + pup.background.value + pup.modifiers.reduce((s, m) => s + m.value, 0));
+    assert.equal(pup.score, pup.breedValue + pup.background.value + pup.modifiers.reduce((s, m) => s + m.value, 0) +
+      (pup.friend ? friendTotal(pup.friend) : 0));
   }
   assert.ok(mutts > 20, `only ${mutts} mutts in 400 litters`);
 });

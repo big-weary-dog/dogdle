@@ -8,19 +8,26 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { handleBot, botPlayerId, CARD_TRIES } from "../src/bot.js";
 import { PLAYER_ID_RE } from "../src/keys.js";
-import { today, rollDailyDog, isFrogDay, isPuppyDay } from "../src/roll.js";
+import { today, rollDailyDog, isFrogDay, isPuppyDay, isFriendDay } from "../src/roll.js";
 import { BACKGROUNDS, QUALITY_TIERS, FROG_PHOTOS } from "../src/content/index.js";
 import { BREEDS } from "../src/breeds.js";
 import { setLogSink } from "../src/log.js";
 
 const TOKEN = "test-token-please-ignore";
 // Most of these expect today's roll to be a plain dog, but any fixed id is a frog or a
-// puppy on some days (a frog on 2026-12-13 failed four of them). So the test user is the
-// first id from a fixed start whose roll today is neither.
+// puppy on some days (a frog on 2026-12-13 failed four of them), or has a friend. So the
+// test user is the first id from a fixed start whose roll today is none of those.
+const plainToday = (player) => !isFrogDay(player, today()) && !isPuppyDay(player, today()) && !isFriendDay(player, today());
 const USER = (() => {
   for (let n = 123456789012345678n; ; n++) {
+    if (plainToday(botPlayerId(String(n)))) return String(n);
+  }
+})();
+// And one whose dog today has a FRIEND (content/friends.js), and is otherwise plain.
+const FRIENDLY = (() => {
+  for (let n = 223456789012345678n; ; n++) {
     const player = botPlayerId(String(n));
-    if (!isFrogDay(player, today()) && !isPuppyDay(player, today())) return String(n);
+    if (isFriendDay(player, today()) && !isPuppyDay(player, today())) return String(n);
   }
 })();
 const GUILD = "987654321098765432";
@@ -563,7 +570,34 @@ test("the best list is the top six dogs, the worst the bottom three, and never a
   const kennel = await (await call(e, `/api/bot/kennel?discordId=${USER}`)).json();
   assert.notEqual(kennel.worst.date, frogDate, "a frog is never the kennel's worst dog either");
   assert.equal(kennel.frogs, 1);
-  assert.equal(kennel.average, Math.round((kennel.total / 20) * 10) / 10, "a frog stays out of the average too");
+  assert.equal(kennel.average, Math.round((kennel.total / 20) * 10) / 10 || 0, "a frog stays out of the average too");
+});
+
+test("a dog with a friend says so: in the roll, on the board, and on its card", async () => {
+  const e = env();
+  const plain = await (await call(e, "/api/bot/roll", { method: "POST", body: { discordId: USER, guildId: GUILD } })).json();
+  assert.equal(plain.friend, undefined);
+
+  const res = await (await call(e, "/api/bot/roll", { method: "POST", body: { discordId: FRIENDLY, guildId: GUILD } })).json();
+  const stored = JSON.parse(e.STORE.store.get(`roll:${botPlayerId(FRIENDLY)}:${today()}`).value);
+  assert.ok(stored.friend.sprite.length, "the stored dog keeps its friend, sprite and all");
+  assert.equal(res.friend.name, stored.friend.name);
+  assert.equal(res.friend.species, stored.friend.species);
+  assert.equal(res.friend.label, `${stored.friend.shiny ? "Shiny " : ""}${stored.friend.name} the ${stored.friend.species}`);
+  assert.deepEqual(res.friend.traits, stored.friend.traits);
+  assert.equal(res.friend.total, res.friend.value + res.friend.traits.reduce((s, t) => s + t.value, 0));
+  // The score is the dog's and the friend's together.
+  assert.equal(res.score, res.background.value + res.traits.reduce((s, t) => s + t.value, 0) +
+    stored.breedValue + res.friend.total);
+  assert.equal(res.sprite, undefined);
+
+  const { rows } = await (await call(e, `/api/bot/leaderboard?guildId=${GUILD}`)).json();
+  assert.deepEqual(rows.map((r) => Boolean(r.friend)).sort(), [false, true]);
+  assert.equal(e.STORE.store.get(`roll:${botPlayerId(FRIENDLY)}:${today()}`).metadata.friend, true);
+
+  // Replayed, never re-dealt: the same friend the second time.
+  const again = await (await call(e, "/api/bot/roll", { method: "POST", body: { discordId: FRIENDLY, guildId: GUILD } })).json();
+  assert.deepEqual(again.friend, res.friend);
 });
 
 test("a roll links to the player's album page", async () => {

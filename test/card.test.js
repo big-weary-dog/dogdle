@@ -6,10 +6,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { rollDailyDog } from "../src/roll.js";
-import { renderCardGif, composeCard, layoutRows, CARD } from "../src/card.js";
+import { renderCardGif, composeCard, layoutRows, cardRows, friendTraitRoom, CARD } from "../src/card.js";
+import { textWidth } from "../src/draw.js";
+import { friendLabel } from "../public/friend.js";
 import { readFileSync } from "node:fs";
 import {
   BACKGROUNDS, MODIFIERS, FROG, FROG_TRAITS, FROG_PHOTOS, SEASONAL_TRAITS, SEASONAL_BACKGROUNDS,
+  FRIEND_TRAITS, FRIEND_SPECIES, FRIEND_NAMES,
 } from "../src/content/index.js";
 import ATLAS from "../src/generated/atlas.js";
 import { KENNEL_EMOJI } from "../src/kennel.js";
@@ -95,11 +98,7 @@ test("the still composer fills the whole card", () => {
 });
 
 // The punchline is usually at the end of a trait, so a trimmed name is a broken joke.
-const rowsOf = (dog) => [
-  ...(dog.breedValue ? [{ text: dog.frog ? FROG.row : dog.breed, value: dog.breedValue }] : []),
-  { text: dog.background.name, value: dog.background.value },
-  ...dog.modifiers,
-];
+const rowsOf = cardRows;
 const trimmed = (lines) => lines.at(-1).endsWith("..");
 
 test("every trait name fits on the card, wrapping rather than trimming", () => {
@@ -133,6 +132,66 @@ test("real cards almost never trim a name, and never run off the bottom", () => 
   assert.ok(cards / total < 0.02, `${cards} of ${total} cards trimmed a name`);
 });
 
+// ---------- friends (content/friends.js) ----------
+
+const withFriend = (n, date = "2026-09-22") => rollDailyDog(`friend-card-${n}`, date, { frog: false, friend: true });
+
+test("a friend is one row on the card, and the rows still add up to the score", () => {
+  for (let n = 0; n < 1500; n++) {
+    const dog = withFriend(n);
+    const rows = cardRows(dog);
+    assert.equal(rows.filter((r) => r.friend).length, 1);
+    assert.equal(rows.reduce((sum, r) => sum + r.value, 0), dog.score, "the sidebar doesn't add up");
+
+    const { rowH, lines } = layoutRows(rows);
+    const used = lines.reduce((h, l) => h + rowH + (l.length - 1) * 13, 0);
+    assert.ok(rowH >= 19, `rows squeezed to ${rowH}px`);
+    assert.ok(82 + used <= CARD.height, `sidebar runs ${82 + used - CARD.height}px off the card`);
+  }
+});
+
+test("everything a friend can say fits on one line of its status box", () => {
+  for (const t of FRIEND_TRAITS) {
+    assert.ok(textWidth("sm", t.text) <= friendTraitRoom(t.value),
+      `"${t.text}" is ${Math.ceil(textWidth("sm", t.text) - friendTraitRoom(t.value))}px too long for the status box`);
+  }
+  // Its own line has no emoji, so a little more room; the longest name on the longest species.
+  for (const species of FRIEND_SPECIES) {
+    for (const name of FRIEND_NAMES) {
+      const label = friendLabel({ shiny: true, name, species: species.name });
+      assert.ok(textWidth("sm", label) <= friendTraitRoom(species.value) + 16, `"${label}" doesn't fit`);
+    }
+  }
+});
+
+test("a friend is drawn into the scene, and bobs", () => {
+  const dog = withFriend(1);
+  const { friend, ...alone } = dog;
+  const sceneOf = (d) => {
+    const card = composeCard(d, { settle: 1 });
+    const out = [];
+    for (let y = 0; y < CARD.height; y++) {
+      out.push(...card.data.subarray(y * CARD.width * 4, (y * CARD.width + CARD.sceneWidth) * 4));
+    }
+    return out;
+  };
+  const a = sceneOf(dog), b = sceneOf(alone);
+  let changed = 0, top = Infinity;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue;
+    changed++;
+    top = Math.min(top, Math.floor(i / 4 / CARD.sceneWidth));
+  }
+  assert.ok(changed > 1500, `only ${changed} scene pixels differ with a friend`);
+  // It stays at the dog's feet: nothing above the bottom of where the photo sits.
+  assert.ok(top > CARD.height * 0.72, `the friend reaches up to y=${top}`);
+
+  assert.doesNotThrow(() => renderCardGif(dog, { frames: 4 }));
+  for (const species of FRIEND_SPECIES) {
+    assert.doesNotThrow(() => composeCard({ ...dog, friend: { ...friend, sprite: species.sprite, colors: species.shiny } }, { settle: 1 }));
+  }
+});
+
 test("the atlas covers every emoji the card and the album draw", () => {
   const used = new Set([
     ...BACKGROUNDS.map((b) => b.emoji),
@@ -140,6 +199,7 @@ test("the atlas covers every emoji the card and the album draw", () => {
     ...FROG_TRAITS.map((m) => m.emoji),
     ...SEASONAL_BACKGROUNDS.map((b) => b.emoji),
     ...SEASONAL_TRAITS.map((m) => m.emoji),
+    ...FRIEND_TRAITS.map((m) => m.emoji), // a friend's status box; the friend itself is a sprite
     "🧬", // the breed row, which belongs to no table
     FROG.emoji, // a frog's breed row
     ...KENNEL_EMOJI,
